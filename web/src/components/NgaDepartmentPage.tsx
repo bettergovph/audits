@@ -13,7 +13,6 @@ import {
 } from 'recharts';
 import {
   ArrowLeft,
-  ArrowRight,
   Building2,
   CheckCircle2,
   Download,
@@ -23,7 +22,6 @@ import {
 } from 'lucide-react';
 import type {
   NgaDepartmentDossier,
-  NgaDepartmentIndexData,
   NgaFsLine,
 } from '../types';
 import {
@@ -38,15 +36,11 @@ import {
 interface Props {
   slug: string;
   initialYear?: number;
-  loadNgaDepartments: () => Promise<NgaDepartmentIndexData | null>;
   loadNgaDepartmentDossier: (slug: string) => Promise<NgaDepartmentDossier | null>;
   onBack: () => void;
-  onSelectDepartment: (slug: string, year?: number) => void;
-  onOpenYear: (year: number) => void;
 }
 
 type DossierTab = 'statements' | 'agencies' | 'opinions' | 'findings' | 'recs';
-type ChartMode = 'balance' | 'budget' | 'performance';
 
 const SCOPE_LABELS: Record<string, string> = {
   ncr_cluster: 'NCR Clusters',
@@ -126,19 +120,14 @@ function DeptStatementTable({
 export function NgaDepartmentPage({
   slug,
   initialYear,
-  loadNgaDepartments,
   loadNgaDepartmentDossier,
   onBack,
-  onSelectDepartment,
-  onOpenYear,
 }: Props) {
   const [dossier, setDossier] = useState<NgaDepartmentDossier | null>(null);
-  const [deptIndex, setDeptIndex] = useState<NgaDepartmentIndexData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedFy, setSelectedFy] = useState<number>(initialYear ?? 2025);
   const [activeTab, setActiveTab] = useState<DossierTab>('statements');
-  const [chartMode, setChartMode] = useState<ChartMode>('balance');
   const [stmtCompact, setStmtCompact] = useState(true);
   const [agQuery, setAgQuery] = useState('');
 
@@ -147,10 +136,9 @@ export function NgaDepartmentPage({
     setLoading(true);
     setLoadError(null);
     setAgQuery('');
-    Promise.all([loadNgaDepartmentDossier(slug), loadNgaDepartments()])
-      .then(([res, idx]) => {
+    loadNgaDepartmentDossier(slug)
+      .then((res) => {
         if (cancelled) return;
-        setDeptIndex(idx);
         if (!res) {
           setLoadError(`No dossier found for department "${slug}".`);
           setDossier(null);
@@ -176,7 +164,7 @@ export function NgaDepartmentPage({
     return () => {
       cancelled = true;
     };
-  }, [slug, initialYear, loadNgaDepartmentDossier, loadNgaDepartments]);
+  }, [slug, initialYear, loadNgaDepartmentDossier]);
 
   const handleSelectFy = (yr: number) => {
     setSelectedFy(yr);
@@ -206,6 +194,11 @@ export function NgaDepartmentPage({
       Expenses: h.expenses != null ? Number((h.expenses / 1e9).toFixed(2)) : null,
     }));
   }, [dossier]);
+
+  const budgetSeries = useMemo(
+    () => chartSeries.filter((d) => d.Allotments != null),
+    [chartSeries]
+  );
 
   const oversightSeries = useMemo(() => {
     if (!dossier) return [];
@@ -268,40 +261,8 @@ export function NgaDepartmentPage({
 
   return (
     <div>
-      {/* Top Action Strip */}
-      <div className="toolbar" style={{ marginTop: 18, background: 'var(--ed-paper)', border: '1px solid var(--ed-rule)' }}>
-        <button type="button" className="btn" onClick={onBack}>
-          <ArrowLeft size={14} /> All National Departments
-        </button>
-
-        {deptIndex && (
-          <select
-            className="filter-select"
-            value={meta.slug}
-            onChange={(e) => onSelectDepartment(e.target.value)}
-            aria-label="Switch department"
-            style={{ maxWidth: 380 }}
-          >
-            {deptIndex.departments.map((d) => (
-              <option key={d.slug} value={d.slug}>
-                {d.code} — {d.name} ({d.firstYear}–{d.latestYear})
-              </option>
-            ))}
-          </select>
-        )}
-
-        <button
-          type="button"
-          className="btn"
-          style={{ marginLeft: 'auto' }}
-          onClick={() => onOpenYear(selectedFy)}
-        >
-          View CY {selectedFy} National Report <ArrowRight size={14} />
-        </button>
-      </div>
-
       {/* Editorial Department Masthead */}
-      <section className="ed-masthead nga-masthead">
+      <section className="ed-masthead nga-masthead" style={{ marginTop: 22 }}>
         <div className="ed-masthead-inner">
           <div className="ed-masthead-meta">
             <span>National Government Department Dossier · {meta.code} · {meta.category}</span>
@@ -402,42 +363,80 @@ export function NgaDepartmentPage({
         </div>
       </div>
 
-      {/* Longitudinal Charts */}
+      {/* Longitudinal Charts — Row 1: Balance Sheet & Revenue/Expenses */}
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">{meta.code} Financial Trajectory ({meta.firstYear}–{meta.latestYear}, ₱B)</h2>
-              <p className="card-subtitle">Multi-decade trend across Balance Sheet, SAAODB execution, and Operating Expenses.</p>
-            </div>
-            <div className="pill-group">
-              <button
-                type="button"
-                className={`pill-btn ${chartMode === 'balance' ? 'active' : ''}`}
-                onClick={() => setChartMode('balance')}
-              >
-                Assets &amp; Liab
-              </button>
-              <button
-                type="button"
-                className={`pill-btn ${chartMode === 'budget' ? 'active' : ''}`}
-                onClick={() => setChartMode('budget')}
-              >
-                Budget
-              </button>
-              <button
-                type="button"
-                className={`pill-btn ${chartMode === 'performance' ? 'active' : ''}`}
-                onClick={() => setChartMode('performance')}
-              >
-                Rev &amp; Exp
-              </button>
+              <h2 className="card-title">
+                {meta.code} Assets &amp; Liabilities ({meta.firstYear}–{meta.latestYear}, ₱B)
+              </h2>
+              <p className="card-subtitle">
+                Longitudinal Statement of Financial Position balances across reported fiscal years.
+              </p>
             </div>
           </div>
           <div className="card-body" style={{ height: 320 }}>
             <ResponsiveContainer width="100%" height="100%">
-              {chartMode === 'budget' ? (
-                <BarChart data={chartSeries.filter((d) => d.Allotments != null)} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+              <AreaChart data={chartSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
+                <XAxis dataKey="year" style={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `₱${v}B`} style={{ fontSize: 11 }} />
+                <Tooltip formatter={(v) => [v != null ? `₱${fmtInt(Number(v))}B` : 'n/a', undefined]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Area type="monotone" dataKey="Assets" stroke="#0b4fd9" fill="#0b4fd9" fillOpacity={0.14} strokeWidth={2} connectNulls />
+                <Area type="monotone" dataKey="Liabilities" stroke="#c8102e" fill="#c8102e" fillOpacity={0.08} strokeWidth={2} connectNulls />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">
+                {meta.code} Revenue &amp; Operating Expenses ({meta.firstYear}–{meta.latestYear}, ₱B)
+              </h2>
+              <p className="card-subtitle">
+                Longitudinal Statement of Financial Performance revenue versus total operating expenses.
+              </p>
+            </div>
+          </div>
+          <div className="card-body" style={{ height: 320 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
+                <XAxis dataKey="year" style={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `₱${v}B`} style={{ fontSize: 11 }} />
+                <Tooltip formatter={(v) => [v != null ? `₱${fmtInt(Number(v))}B` : 'n/a', undefined]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Area type="monotone" dataKey="Revenue" stroke="#006939" fill="#006939" fillOpacity={0.14} strokeWidth={2} connectNulls />
+                <Area type="monotone" dataKey="Expenses" stroke="#c8102e" fill="#c8102e" fillOpacity={0.08} strokeWidth={2} connectNulls />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Longitudinal Charts — Row 2: Budget Execution & Audit Opinions History */}
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">{meta.code} Budget Execution — SAAODB (₱B)</h2>
+              <p className="card-subtitle">
+                Annual Allotments, Obligations Incurred &amp; Disbursements across reported years.
+              </p>
+            </div>
+          </div>
+          <div className="card-body" style={{ height: 320 }}>
+            {budgetSeries.length === 0 ? (
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ed-ink-3)' }}>
+                No SAAODB budget execution records available for this department&apos;s reporting period.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={budgetSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
                   <XAxis dataKey="year" style={{ fontSize: 11 }} />
                   <YAxis tickFormatter={(v) => `₱${v}B`} style={{ fontSize: 11 }} />
@@ -447,27 +446,8 @@ export function NgaDepartmentPage({
                   <Bar dataKey="Obligations" fill="#4a6b5a" />
                   <Bar dataKey="Disbursements" fill="#b8893a" />
                 </BarChart>
-              ) : (
-                <AreaChart data={chartSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
-                  <XAxis dataKey="year" style={{ fontSize: 11 }} />
-                  <YAxis tickFormatter={(v) => `₱${v}B`} style={{ fontSize: 11 }} />
-                  <Tooltip formatter={(v) => [v != null ? `₱${fmtInt(Number(v))}B` : 'n/a', undefined]} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  {chartMode === 'balance' ? (
-                    <>
-                      <Area type="monotone" dataKey="Assets" stroke="#0b4fd9" fill="#0b4fd9" fillOpacity={0.14} strokeWidth={2} connectNulls />
-                      <Area type="monotone" dataKey="Liabilities" stroke="#c8102e" fill="#c8102e" fillOpacity={0.08} strokeWidth={2} connectNulls />
-                    </>
-                  ) : (
-                    <>
-                      <Area type="monotone" dataKey="Revenue" stroke="#006939" fill="#006939" fillOpacity={0.14} strokeWidth={2} connectNulls />
-                      <Area type="monotone" dataKey="Expenses" stroke="#c8102e" fill="#c8102e" fillOpacity={0.08} strokeWidth={2} connectNulls />
-                    </>
-                  )}
-                </AreaChart>
-              )}
-            </ResponsiveContainer>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
 

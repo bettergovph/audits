@@ -281,31 +281,6 @@ h4 {
   background: #ffffff;
 }
 
-.subnav-quick {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.subnav-pill {
-  padding: 3px 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ed-ink-2);
-  background: #ffffff;
-  border: 1px solid var(--ed-rule-strong);
-  cursor: pointer;
-}
-
-.subnav-pill:hover,
-.subnav-pill.active {
-  border-color: var(--ed-navy);
-  color: var(--ed-navy);
-  background: var(--ed-navy-tint);
-}
-
 .mobile-nav-group-label {
   padding: 8px 18px 4px;
   font-family: var(--font-mono);
@@ -990,6 +965,7 @@ h4 {
   color: var(--ed-ink-2);
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
 }
 
 .pill-btn:last-child {
@@ -997,10 +973,12 @@ h4 {
 }
 
 .pill-btn:hover:not(:disabled) {
-  color: var(--ed-navy);
+  background: var(--ed-navy-2);
+  color: #ffffff;
 }
 
-.pill-btn.active {
+.pill-btn.active,
+.pill-btn.active:hover:not(:disabled) {
   background: var(--ed-navy);
   color: #ffffff;
 }
@@ -1268,12 +1246,9 @@ table.fs-table tr.fs-total td {
   cursor: pointer;
 }
 
-.finding-cat-pill:hover {
-  border-color: var(--ed-navy);
-  color: var(--ed-navy);
-}
-
-.finding-cat-pill.active {
+.finding-cat-pill:hover,
+.finding-cat-pill.active,
+.finding-cat-pill.active:hover {
   background: var(--ed-navy);
   border-color: var(--ed-navy);
   color: #ffffff;
@@ -1385,7 +1360,8 @@ table.fs-table tr.fs-total td {
   border-color: var(--ed-navy);
 }
 
-.ed-subyear-btn.active {
+.ed-subyear-btn.active,
+.ed-subyear-btn.active:hover {
   background: var(--ed-navy);
   border-color: var(--ed-navy);
   color: #ffffff;
@@ -1476,7 +1452,8 @@ table.fs-table tr.fs-total td {
   color: var(--ed-navy);
 }
 
-.scope-switch-btn.active {
+.scope-switch-btn.active,
+.scope-switch-btn.active:hover {
   background: var(--ed-navy-ink);
   color: #ffffff;
 }
@@ -1634,8 +1611,7 @@ table.fs-table tr.fs-total td {
 @media (max-width: 900px) {
   .ed-beta-bar,
   .header-controls,
-  .nav-tabs,
-  .subnav-quick {
+  .nav-tabs {
     display: none;
   }
   .subnav-inner {

@@ -22,6 +22,8 @@ import {
   type AppRoute,
 } from './utils/router';
 import { LocalitySearch } from './components/LocalitySearch';
+import { DepartmentSearch } from './components/DepartmentSearch';
+import type { NgaDepartmentIndexEntry } from './types';
 import { OverviewTab } from './components/OverviewTab';
 import { LocalityPage } from './components/LocalityPage';
 import { DirectoryTab } from './components/DirectoryTab';
@@ -52,7 +54,7 @@ const NGA_SUBNAV_TABS = [
   { id: 'nga-year', label: 'By Year', icon: Calendar },
 ] as const;
 
-const NGA_QUICK_YEARS = [2025, 2024, 2023, 2022, 2020, 2016, 2010, 2001];
+const POPULAR_DEPARTMENTS = ['deped', 'dpwh', 'doh', 'dof', 'dnd', 'dilg', 'dotr', 'dswd'];
 
 const POPULAR_LOCALITIES: { label: string; name: string; type: 'city' | 'province' }[] = [
   { label: 'Makati City', name: 'Makati', type: 'city' },
@@ -87,6 +89,7 @@ export default function App() {
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [ngaDepartments, setNgaDepartments] = useState<NgaDepartmentIndexEntry[]>([]);
 
   const {
     overview,
@@ -159,6 +162,22 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    loadNgaDepartments()
+      .then((res) => {
+        if (!cancelled && res) {
+          setNgaDepartments(res.departments);
+        }
+      })
+      .catch(() => {
+        // Silent fallback; overview/departments views handle explicit load states
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadNgaDepartments]);
+
   const activeLguEntry = useMemo(() => {
     if (route.view !== 'lgu') return undefined;
     return directory.find((d) => d.slug === route.slug);
@@ -179,6 +198,14 @@ export default function App() {
       return hit ? { label: p.label, slug: hit.slug } : null;
     }).filter((x): x is { label: string; slug: string } => x !== null);
   }, [directory]);
+
+  const popularDeptPills = useMemo(() => {
+    if (!ngaDepartments.length) return [];
+    return POPULAR_DEPARTMENTS.map((slug) => {
+      const hit = ngaDepartments.find((d) => d.slug === slug);
+      return hit ? { label: hit.code, slug: hit.slug } : null;
+    }).filter((x): x is { label: string; slug: string } => x !== null);
+  }, [ngaDepartments]);
 
   const openLgu = useCallback(
     (slug: string, fy?: number) => {
@@ -305,14 +332,12 @@ export default function App() {
 
             <div className="header-controls">
               {isNgaScope ? (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => navigate({ view: 'nga-year', year: activeNgaYear })}
-                >
-                  <Calendar size={14} />
-                  Browse CY {activeNgaYear} Report
-                </button>
+                <DepartmentSearch
+                  departments={ngaDepartments}
+                  onSelect={(slug) => navigate({ view: 'nga-department', slug })}
+                  compact
+                  placeholder="Jump to any National Department..."
+                />
               ) : (
                 <LocalitySearch
                   directory={directory}
@@ -354,12 +379,21 @@ export default function App() {
 
           {mobileSearchOpen && (
             <div className="mobile-search-bar">
-              <LocalitySearch
-                directory={directory}
-                onSelect={(slug) => openLgu(slug)}
-                compact
-                placeholder="Search City, Municipality, Province, or PSGC..."
-              />
+              {isNgaScope ? (
+                <DepartmentSearch
+                  departments={ngaDepartments}
+                  onSelect={(slug) => navigate({ view: 'nga-department', slug })}
+                  compact
+                  placeholder="Jump to any National Department..."
+                />
+              ) : (
+                <LocalitySearch
+                  directory={directory}
+                  onSelect={(slug) => openLgu(slug)}
+                  compact
+                  placeholder="Search City, Municipality, Province, or PSGC..."
+                />
+              )}
             </div>
           )}
 
@@ -441,24 +475,6 @@ export default function App() {
                       );
                     })}
               </div>
-
-              {isNgaScope && (
-                <div className="subnav-quick" aria-label="Quick NGA years">
-                  <span className="mono" style={{ fontSize: 10, color: 'var(--ed-ink-3)', letterSpacing: '0.08em' }}>
-                    YEARS:
-                  </span>
-                  {NGA_QUICK_YEARS.map((y) => (
-                    <button
-                      key={y}
-                      type="button"
-                      className={`subnav-pill ${route.view === 'nga-year' && route.year === y ? 'active' : ''}`}
-                      onClick={() => navigate({ view: 'nga-year', year: y })}
-                    >
-                      {y}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         )}
@@ -472,12 +488,21 @@ export default function App() {
             />
             <nav id="mobile-nav-drawer" className="mobile-nav-drawer" aria-label="Mobile navigation">
               <div className="mobile-nav-search">
-                <LocalitySearch
-                  directory={directory}
-                  onSelect={(slug) => openLgu(slug)}
-                  compact
-                  placeholder="Jump to any City, Municipality, or Province..."
-                />
+                {isNgaScope ? (
+                  <DepartmentSearch
+                    departments={ngaDepartments}
+                    onSelect={(slug) => navigate({ view: 'nga-department', slug })}
+                    compact
+                    placeholder="Jump to any National Department..."
+                  />
+                ) : (
+                  <LocalitySearch
+                    directory={directory}
+                    onSelect={(slug) => openLgu(slug)}
+                    compact
+                    placeholder="Jump to any City, Municipality, or Province..."
+                  />
+                )}
               </div>
               <div className="mobile-nav-list">
                 <div className="mobile-nav-group-label">National (NGA 1997–2025)</div>
@@ -548,7 +573,49 @@ export default function App() {
         )}
       </header>
 
-      {/* Hero Masthead on Overview */}
+      {/* Hero Masthead on National & Local Overviews */}
+      {route.view === 'nga-overview' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>CY 1997–2025 · 53 Audit Volumes Normalized</span>
+            </div>
+            <h1 className="ed-masthead-title">
+              National Government Financial Reports
+            </h1>
+            <p className="ed-masthead-lede">
+              Explore reconstructed Balance Sheets, Statements of Financial Performance, Budget Execution (SAAODB),
+              Attached Agency Schedules, and Audit Opinions across Philippine National Government Departments.
+            </p>
+
+            <div className="locality-hero-search">
+              <DepartmentSearch
+                departments={ngaDepartments}
+                onSelect={(slug) => navigate({ view: 'nga-department', slug })}
+              />
+              {popularDeptPills.length > 0 && (
+                <div className="quick-pills">
+                  <span className="mono" style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.85 }}>
+                    Popular:
+                  </span>
+                  {popularDeptPills.map((p) => (
+                    <button
+                      key={p.slug}
+                      type="button"
+                      className="quick-pill"
+                      onClick={() => navigate({ view: 'nga-department', slug: p.slug })}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {route.view === 'overview' && (
         <section className="ed-masthead">
           <div className="ed-masthead-inner">
@@ -557,7 +624,7 @@ export default function App() {
               <span>CY 2002–2025 · 47 Audit Volumes Normalized</span>
             </div>
             <h1 className="ed-masthead-title">
-              Understand Your Locality&rsquo;s Finances Across Two Decades
+              Local Government Financial Reports
             </h1>
             <p className="ed-masthead-lede">
               Explore reconstructed Balance Sheets, Statements of Financial Performance, Cash Flows,
@@ -611,11 +678,8 @@ export default function App() {
           <NgaDepartmentPage
             slug={route.slug}
             initialYear={route.year}
-            loadNgaDepartments={loadNgaDepartments}
             loadNgaDepartmentDossier={loadNgaDepartmentDossier}
             onBack={() => navigate({ view: 'nga-departments' })}
-            onSelectDepartment={(slug, yr) => navigate({ view: 'nga-department', slug, year: yr })}
-            onOpenYear={(yr) => navigate({ view: 'nga-year', year: yr })}
           />
         ) : route.view === 'nga-year' ? (
           <NgaYearPage

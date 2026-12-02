@@ -33,11 +33,8 @@ interface Props {
   onJumpMethodology: () => void;
 }
 
-type TrendMode = 'balance' | 'budget' | 'performance';
 type OversightMode = 'opinions' | 'findings';
 type SpotlightMode = 'allotments' | 'assets' | 'expenses';
-
-const QUICK_YEARS = [2025, 2024, 2023, 2022, 2020, 2016, 2010, 2001];
 
 export function NgaOverviewPage({
   loadNgaOverview,
@@ -51,7 +48,6 @@ export function NgaOverviewPage({
   const [latestBundle, setLatestBundle] = useState<NgaYearBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [trendMode, setTrendMode] = useState<TrendMode>('balance');
   const [oversightMode, setOversightMode] = useState<OversightMode>('opinions');
   const [spotlightMode, setSpotlightMode] = useState<SpotlightMode>('allotments');
 
@@ -172,49 +168,6 @@ export function NgaOverviewPage({
 
   return (
     <div>
-      {/* Editorial Hero Masthead */}
-      <section className="ed-masthead nga-masthead" style={{ marginTop: 22 }}>
-        <div className="ed-masthead-inner">
-          <div className="ed-masthead-meta">
-            <span>Republic of the Philippines · Commission on Audit Archive</span>
-            <span>CY 1997–2025 · 53 National Audit Volumes Normalized · {overview.availableYears.length} Fiscal Years</span>
-          </div>
-          <h1 className="ed-masthead-title">
-            National Government Finances Across Three Decades
-          </h1>
-          <p className="ed-masthead-lede">
-            Explore reconstructed Balance Sheets, Financial Performance, Budget Execution (SAAODB), Agency Schedules,
-            Audit Opinions, Findings, and Prior-Year Recommendations across Philippine Executive, Legislative, Judicial,
-            and Constitutional Departments.
-          </p>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: 18 }}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => onOpenYear(y2025.year)}
-            >
-              Explore CY {y2025.year} Full Report <ArrowRight size={15} />
-            </button>
-            <div className="quick-pills" style={{ marginTop: 0 }}>
-              <span className="mono" style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.85 }}>
-                Jump to Year:
-              </span>
-              {QUICK_YEARS.filter((yr) => overview.availableYears.includes(yr)).map((yr) => (
-                <button
-                  key={yr}
-                  type="button"
-                  className="quick-pill"
-                  onClick={() => onOpenYear(yr)}
-                >
-                  CY {yr}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Standards Coverage Banner */}
       <div className="ed-scope-banner">
         <Info size={16} color="#0b4fd9" style={{ flexShrink: 0, marginTop: 2 }} />
@@ -287,80 +240,86 @@ export function NgaOverviewPage({
         </div>
       </div>
 
-      {/* Longitudinal Trajectory Charts */}
+      {/* Longitudinal Trajectory Charts — Row 1: Balance Sheet & Performance */}
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">National Government Trajectory (₱ Trillions)</h2>
+              <h2 className="card-title">Balance Sheet Trajectory (CY 1997–2025, ₱ Trillions)</h2>
               <p className="card-subtitle">
-                {trendMode === 'balance'
-                  ? 'Consolidated Assets & Liabilities across Pre-NGAS, NGAS, PPSAS & IPSAS.'
-                  : trendMode === 'budget'
-                  ? 'Consolidated Allotments, Obligations & Disbursements (CY 2016–2025 SAAODB).'
-                  : 'Operating Revenue vs. Total Operating Expenses across reported years.'}
+                Consolidated Assets &amp; Liabilities across Pre-NGAS, NGAS, PPSAS &amp; IPSAS.
               </p>
             </div>
-            <div className="pill-group">
-              <button
-                type="button"
-                className={`pill-btn ${trendMode === 'balance' ? 'active' : ''}`}
-                onClick={() => setTrendMode('balance')}
-              >
-                Assets &amp; Liab
-              </button>
-              <button
-                type="button"
-                className={`pill-btn ${trendMode === 'budget' ? 'active' : ''}`}
-                onClick={() => setTrendMode('budget')}
-              >
-                Budget (SAAODB)
-              </button>
-              <button
-                type="button"
-                className={`pill-btn ${trendMode === 'performance' ? 'active' : ''}`}
-                onClick={() => setTrendMode('performance')}
-              >
-                Rev &amp; Exp
-              </button>
+          </div>
+          <div className="card-body" style={{ height: 320 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={balanceSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
+                <XAxis dataKey="year" style={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `₱${v}T`} style={{ fontSize: 11 }} />
+                <Tooltip formatter={(val) => [val != null ? `₱${Number(val).toFixed(2)}T` : 'n/a', undefined]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <ReferenceLine x="2002" stroke="#8a96a8" strokeDasharray="3 3" label={{ value: 'NGAS', position: 'top', fontSize: 10, fill: '#6b778c' }} />
+                <ReferenceLine x="2014" stroke="#8a96a8" strokeDasharray="3 3" label={{ value: 'PPSAS', position: 'top', fontSize: 10, fill: '#6b778c' }} />
+                <ReferenceLine x="2020" stroke="#0b4fd9" strokeDasharray="3 3" label={{ value: 'IPSAS', position: 'top', fontSize: 10, fill: '#0b4fd9' }} />
+                <Area type="monotone" dataKey="Assets" stroke="#0b4fd9" fill="#0b4fd9" fillOpacity={0.14} strokeWidth={2} connectNulls />
+                <Area type="monotone" dataKey="Liabilities" stroke="#c8102e" fill="#c8102e" fillOpacity={0.08} strokeWidth={2} connectNulls />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Revenue &amp; Operating Expenses (CY 1997–2025, ₱ Trillions)</h2>
+              <p className="card-subtitle">
+                Operating Revenue vs. Total Operating Expenses across reported years.
+              </p>
+            </div>
+          </div>
+          <div className="card-body" style={{ height: 320 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={balanceSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
+                <XAxis dataKey="year" style={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `₱${v}T`} style={{ fontSize: 11 }} />
+                <Tooltip formatter={(val) => [val != null ? `₱${Number(val).toFixed(2)}T` : 'n/a', undefined]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <ReferenceLine x="2002" stroke="#8a96a8" strokeDasharray="3 3" label={{ value: 'NGAS', position: 'top', fontSize: 10, fill: '#6b778c' }} />
+                <ReferenceLine x="2014" stroke="#8a96a8" strokeDasharray="3 3" label={{ value: 'PPSAS', position: 'top', fontSize: 10, fill: '#6b778c' }} />
+                <ReferenceLine x="2020" stroke="#0b4fd9" strokeDasharray="3 3" label={{ value: 'IPSAS', position: 'top', fontSize: 10, fill: '#0b4fd9' }} />
+                <Area type="monotone" dataKey="Revenue" stroke="#006939" fill="#006939" fillOpacity={0.14} strokeWidth={2} connectNulls />
+                <Area type="monotone" dataKey="Expenses" stroke="#b8893a" fill="#b8893a" fillOpacity={0.10} strokeWidth={2} connectNulls />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Longitudinal Trajectory Charts — Row 2: Budget Execution & COA Audit Oversight */}
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Budget Execution — SAAODB (CY 2016–2025, ₱ Trillions)</h2>
+              <p className="card-subtitle">
+                Consolidated Allotments, Obligations &amp; Disbursements across National Government Agencies.
+              </p>
             </div>
           </div>
           <div className="card-body" style={{ height: 340 }}>
             <ResponsiveContainer width="100%" height="100%">
-              {trendMode === 'budget' ? (
-                <BarChart data={budgetSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
-                  <XAxis dataKey="year" style={{ fontSize: 11 }} />
-                  <YAxis tickFormatter={(v) => `₱${v}T`} style={{ fontSize: 11 }} />
-                  <Tooltip formatter={(val) => [`₱${Number(val).toFixed(2)}T`, undefined]} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="Allotments" fill="#0b4fd9" />
-                  <Bar dataKey="Obligations" fill="#4a6b5a" />
-                  <Bar dataKey="Disbursements" fill="#b8893a" />
-                </BarChart>
-              ) : (
-                <AreaChart data={balanceSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
-                  <XAxis dataKey="year" style={{ fontSize: 11 }} />
-                  <YAxis tickFormatter={(v) => `₱${v}T`} style={{ fontSize: 11 }} />
-                  <Tooltip formatter={(val) => [val != null ? `₱${Number(val).toFixed(2)}T` : 'n/a', undefined]} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <ReferenceLine x="2002" stroke="#8a96a8" strokeDasharray="3 3" label={{ value: 'NGAS', position: 'top', fontSize: 10, fill: '#6b778c' }} />
-                  <ReferenceLine x="2014" stroke="#8a96a8" strokeDasharray="3 3" label={{ value: 'PPSAS', position: 'top', fontSize: 10, fill: '#6b778c' }} />
-                  <ReferenceLine x="2020" stroke="#0b4fd9" strokeDasharray="3 3" label={{ value: 'IPSAS', position: 'top', fontSize: 10, fill: '#0b4fd9' }} />
-                  {trendMode === 'balance' ? (
-                    <>
-                      <Area type="monotone" dataKey="Assets" stroke="#0b4fd9" fill="#0b4fd9" fillOpacity={0.14} strokeWidth={2} connectNulls />
-                      <Area type="monotone" dataKey="Liabilities" stroke="#c8102e" fill="#c8102e" fillOpacity={0.08} strokeWidth={2} connectNulls />
-                    </>
-                  ) : (
-                    <>
-                      <Area type="monotone" dataKey="Revenue" stroke="#006939" fill="#006939" fillOpacity={0.14} strokeWidth={2} connectNulls />
-                      <Area type="monotone" dataKey="Expenses" stroke="#b8893a" fill="#b8893a" fillOpacity={0.10} strokeWidth={2} connectNulls />
-                    </>
-                  )}
-                </AreaChart>
-              )}
+              <BarChart data={budgetSeries} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6ecf5" />
+                <XAxis dataKey="year" style={{ fontSize: 11 }} />
+                <YAxis tickFormatter={(v) => `₱${v}T`} style={{ fontSize: 11 }} />
+                <Tooltip formatter={(val) => [`₱${Number(val).toFixed(2)}T`, undefined]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="Allotments" fill="#0b4fd9" />
+                <Bar dataKey="Obligations" fill="#4a6b5a" />
+                <Bar dataKey="Disbursements" fill="#b8893a" />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
