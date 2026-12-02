@@ -193,36 +193,15 @@ export function LocalityPage({
     };
   }, [dossier, peerDossier, chartMode, overview.peerBenchmarks]);
 
-  if (loading) {
-    return (
-      <div className="card">
-        <div className="card-body">Loading 24-year financial dossier...</div>
-      </div>
-    );
-  }
-
-  if (!dossier || !derived) {
-    return (
-      <div className="card">
-        <div className="card-body">
-          <p>Locality not found.</p>
-          <button type="button" className="btn" onClick={onBack}>
-            <ArrowLeft size={14} /> Back
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const { meta, financials, historicalItems, barangays, opinions } = dossier;
-  const activeFin = derived.finByYr.get(selectedFy) ?? derived.latestFin;
-  const prevFin = activeFin ? derived.finByYr.get(activeFin.fy - 1) : undefined;
-  const activeHist = activeFin ? historicalItems[String(activeFin.fy)] : undefined;
-  const activeOp = activeFin ? derived.opByYr.get(activeFin.fy) : undefined;
+  const opinionsList = dossier?.opinions ?? [];
+  const activeFin = derived ? (derived.finByYr.get(selectedFy) ?? derived.latestFin) : undefined;
+  const prevFin = activeFin && derived ? derived.finByYr.get(activeFin.fy - 1) : undefined;
+  const activeHist = activeFin && dossier ? dossier.historicalItems[String(activeFin.fy)] : undefined;
+  const activeOp = activeFin && derived ? derived.opByYr.get(activeFin.fy) : undefined;
   const focusedOp =
-    (selectedOpFy !== null ? derived.opByYr.get(selectedOpFy) : undefined) ??
+    (selectedOpFy !== null && derived ? derived.opByYr.get(selectedOpFy) : undefined) ??
     activeOp ??
-    derived.latestOp ??
+    derived?.latestOp ??
     undefined;
 
   const allFindings = useMemo(() => {
@@ -236,7 +215,7 @@ export function LocalityPage({
       pg?: number;
       idx: number;
     }> = [];
-    for (const op of [...opinions].reverse()) {
+    for (const op of [...opinionsList].reverse()) {
       (op.findings ?? []).forEach((f, i) => {
         out.push({
           fy: op.fy,
@@ -251,7 +230,7 @@ export function LocalityPage({
       });
     }
     return out;
-  }, [opinions]);
+  }, [opinionsList]);
 
   const scopedFindings = useMemo(() => {
     if (findingsScope === 'all') return allFindings;
@@ -281,6 +260,28 @@ export function LocalityPage({
     return scopedFindings.filter((f) => f.cat === findingCatFilter);
   }, [scopedFindings, findingCatFilter]);
 
+  if (loading) {
+    return (
+      <div className="card">
+        <div className="card-body">Loading 24-year financial dossier...</div>
+      </div>
+    );
+  }
+
+  if (!dossier || !derived) {
+    return (
+      <div className="card">
+        <div className="card-body">
+          <p>Locality not found.</p>
+          <button type="button" className="btn" onClick={onBack}>
+            <ArrowLeft size={14} /> Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const { meta, financials, barangays, opinions } = dossier;
   const unitLabel = chartMode === 'perCapita' ? '₱ / Resident' : '₱ Millions';
 
   const handleExportCsv = () => {
