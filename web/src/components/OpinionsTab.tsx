@@ -88,7 +88,7 @@ export function OpinionsTab({ overview, directory, onOpenLgu }: Props) {
           <div className="card-body">
             <div style={{ width: '100%', height: 320 }}>
               <ResponsiveContainer>
-                <BarChart data={regionChart} layout="vertical" margin={{ left: 20, right: 20 }}>
+                <BarChart data={regionChart} layout="vertical" margin={{ left: 4, right: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dbe3ef" horizontal={false} />
                   <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
                   <YAxis type="category" dataKey="name" width={88} tick={{ fontSize: 11 }} />

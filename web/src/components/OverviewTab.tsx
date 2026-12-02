@@ -272,7 +272,7 @@ export function OverviewTab({ overview, onOpenLgu, onOpenRegion, onOpenYear, onJ
                 <BarChart
                   data={regionalBars}
                   layout="vertical"
-                  margin={{ top: 4, right: 20, left: 26, bottom: 4 }}
+                  margin={{ top: 4, right: 20, left: 4, bottom: 4 }}
                   onClick={(st) => {
                     const idx = st?.activeTooltipIndex;
                     if (typeof idx === 'number' && regionalBars[idx]) {

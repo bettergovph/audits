@@ -6,7 +6,10 @@ import {
   Calendar,
   Code2,
   MapPin,
+  Menu,
+  Search,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { useLguData } from './hooks/useLguData';
 import { fmtInt } from './utils/format';
@@ -61,10 +64,14 @@ export default function App() {
         : { view: 'overview' as const };
     return init.view === 'year' ? init.year : 2025;
   });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const { overview, directory, loadingBase, error, loadRegion, loadLguDossier, loadYear } = useLguData();
 
   const navigate = useCallback((next: AppRoute, replace = false) => {
+    setMobileMenuOpen(false);
+    setMobileSearchOpen(false);
     setRoute(next);
     if (next.view === 'year') {
       setActiveYear(next.year);
@@ -90,6 +97,29 @@ export default function App() {
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
+      }
+    };
+    const mq = window.matchMedia('(min-width: 901px)');
+    const onMqChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    mq.addEventListener('change', onMqChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      mq.removeEventListener('change', onMqChange);
+    };
   }, []);
 
   const activeLguEntry = useMemo(() => {
@@ -137,6 +167,32 @@ export default function App() {
     return route.view;
   }, [route.view]);
 
+  const handleSelectTab = useCallback(
+    (tabId: (typeof NAV_TABS)[number]['id']) => {
+      switch (tabId) {
+        case 'overview':
+          navigate({ view: 'overview' });
+          break;
+        case 'directory':
+          navigate({ view: 'directory' });
+          break;
+        case 'regions':
+          navigate({ view: 'regions' });
+          break;
+        case 'year':
+          navigate({ view: 'year', year: activeYear });
+          break;
+        case 'opinions':
+          navigate({ view: 'opinions' });
+          break;
+        case 'methodology':
+          navigate({ view: 'methodology' });
+          break;
+      }
+    },
+    [navigate, activeYear]
+  );
+
   return (
     <div>
       {/* Official Announcement Strip */}
@@ -144,11 +200,12 @@ export default function App() {
         <div className="ed-beta-inner">
           <div className="ed-beta-left">
             <span className="ed-beta-flag">BetterGov.ph · Public Finance</span>
-            <span>
+            <span className="ed-beta-long">
               Commission on Audit (COA) Annual Financial Reports — Local Government Units (CY 2002–2025)
             </span>
+            <span className="ed-beta-short">COA LGU Reports (2002–2025)</span>
           </div>
-          <span className="mono" style={{ fontSize: 11, opacity: 0.9 }}>
+          <span className="mono ed-beta-count" style={{ fontSize: 11, opacity: 0.9 }}>
             {overview ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years` : 'Loading archive...'}
           </span>
         </div>
@@ -184,7 +241,46 @@ export default function App() {
                 placeholder="Jump to any City, Municipality, or Province..."
               />
             </div>
+
+            <div className="mobile-header-actions">
+              <button
+                type="button"
+                className={`mobile-icon-btn ${mobileSearchOpen ? 'is-open' : ''}`}
+                aria-label={mobileSearchOpen ? 'Close locality search' : 'Search localities'}
+                aria-expanded={mobileSearchOpen}
+                onClick={() => {
+                  setMobileSearchOpen((v) => !v);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                {mobileSearchOpen ? <X size={18} /> : <Search size={18} />}
+              </button>
+              <button
+                type="button"
+                className={`mobile-icon-btn ${mobileMenuOpen ? 'is-open' : ''}`}
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
+                onClick={() => {
+                  setMobileMenuOpen((v) => !v);
+                  setMobileSearchOpen(false);
+                }}
+              >
+                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
           </div>
+
+          {mobileSearchOpen && (
+            <div className="mobile-search-bar">
+              <LocalitySearch
+                directory={directory}
+                onSelect={(slug) => openLgu(slug)}
+                compact
+                placeholder="Search City, Municipality, Province, or PSGC..."
+              />
+            </div>
+          )}
 
           <nav className="nav-tabs" aria-label="Primary navigation">
             {NAV_TABS.map((tab) => {
@@ -195,28 +291,7 @@ export default function App() {
                   key={tab.id}
                   type="button"
                   className={`nav-tab ${isActive ? 'active' : ''}`}
-                  onClick={() => {
-                    switch (tab.id) {
-                      case 'overview':
-                        navigate({ view: 'overview' });
-                        break;
-                      case 'directory':
-                        navigate({ view: 'directory' });
-                        break;
-                      case 'regions':
-                        navigate({ view: 'regions' });
-                        break;
-                      case 'year':
-                        navigate({ view: 'year', year: activeYear });
-                        break;
-                      case 'opinions':
-                        navigate({ view: 'opinions' });
-                        break;
-                      case 'methodology':
-                        navigate({ view: 'methodology' });
-                        break;
-                    }
-                  }}
+                  onClick={() => handleSelectTab(tab.id)}
                 >
                   <Icon size={15} />
                   {tab.label}
@@ -229,6 +304,55 @@ export default function App() {
             </a>
           </nav>
         </div>
+
+        {mobileMenuOpen && (
+          <>
+            <div
+              className="mobile-nav-backdrop"
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <nav id="mobile-nav-drawer" className="mobile-nav-drawer" aria-label="Mobile navigation">
+              <div className="mobile-nav-search">
+                <LocalitySearch
+                  directory={directory}
+                  onSelect={(slug) => openLgu(slug)}
+                  compact
+                  placeholder="Jump to any City, Municipality, or Province..."
+                />
+              </div>
+              <div className="mobile-nav-list">
+                {NAV_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTabId === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+                      onClick={() => handleSelectTab(tab.id)}
+                    >
+                      <Icon size={17} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+                <div className="mobile-nav-divider" />
+                <a className="mobile-nav-item" href="/docs">
+                  <Code2 size={17} />
+                  <span>API &amp; MCP Docs</span>
+                </a>
+                <a className="mobile-nav-item" href="/api/v1/openapi.json">
+                  <Code2 size={17} />
+                  <span>OpenAPI 3.1 Spec</span>
+                </a>
+              </div>
+              <div className="mobile-nav-meta">
+                {overview ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years (2002–2025)` : 'Loading archive...'}
+              </div>
+            </nav>
+          </>
+        )}
       </header>
 
       {/* Hero Masthead on Overview */}

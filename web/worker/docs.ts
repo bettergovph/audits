@@ -21,32 +21,78 @@ const DOCS_HTML = `<!doctype html>
       --ink: #0c1b33; --ink-2: #2b3a55; --ink-3: #4b5b76;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Inter', sans-serif; color: var(--ink); background: var(--paper); line-height: 1.6; }
+    html, body { margin: 0; font-family: 'Inter', sans-serif; color: var(--ink); background: var(--paper); line-height: 1.6; overflow-x: clip; }
     a { color: var(--navy); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    header { background: var(--paper); border-bottom: 2px solid var(--ink-navy); }
+    header { position: sticky; top: 0; z-index: 30; background: var(--paper); border-bottom: 2px solid var(--ink-navy); }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-    .hdr-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; flex-wrap: wrap; }
-    .hdr-inner img { height: 36px; display: block; }
+    .hdr-inner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+    .hdr-inner img { height: 34px; display: block; }
     .hdr-links { display: flex; gap: 18px; font-size: 13.5px; font-weight: 600; }
+    .docs-mobile-nav { display: none; }
+    .docs-mobile-nav > summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink-navy);
+      cursor: pointer;
+      user-select: none;
+    }
+    .docs-mobile-nav > summary::-webkit-details-marker { display: none; }
+    .docs-mobile-nav[open] > summary { background: var(--tint); border-color: var(--navy); color: var(--navy); }
+    .docs-mobile-links {
+      position: absolute;
+      left: -14px;
+      right: -14px;
+      top: 100%;
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
+      border-bottom: 2px solid var(--ink-navy);
+      box-shadow: 0 12px 26px rgba(8, 40, 110, 0.18);
+      display: flex;
+      flex-direction: column;
+      padding: 6px 0;
+      z-index: 40;
+    }
+    .docs-mobile-links a {
+      padding: 11px 18px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border-left: 4px solid transparent;
+    }
+    .docs-mobile-links a:hover { background: var(--tint); color: var(--navy); border-left-color: var(--navy); text-decoration: none; }
     .hero { background: var(--navy-2); color: #fff; padding: 38px 0 34px; border-bottom: 1px solid var(--ink-navy); }
     .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.82; }
-    h1 { font-family: 'Figtree', sans-serif; font-size: clamp(26px, 3.6vw, 38px); margin: 10px 0; line-height: 1.1; }
+    h1 { font-family: 'Figtree', sans-serif; font-size: clamp(24px, 3.6vw, 38px); margin: 10px 0; line-height: 1.1; }
     .lede { max-width: 780px; font-size: 15px; opacity: 0.9; margin: 0; }
     main { padding: 32px 0 60px; }
     .callout { background: var(--paper-2); border: 1px solid var(--rule-strong); border-left: 4px solid var(--navy); padding: 14px 18px; margin-bottom: 28px; font-size: 13.5px; color: var(--ink-2); }
     h2 { font-family: 'Figtree', sans-serif; font-size: 22px; margin: 34px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
     h3 { font-family: 'Figtree', sans-serif; font-size: 16px; margin: 20px 0 8px; }
-    code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: var(--paper-2); border: 1px solid var(--rule); padding: 1px 5px; color: var(--ink-navy); }
-    pre { margin: 10px 0 18px; padding: 14px 16px; background: #0c1b33; color: #f4f7fc; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; overflow-x: auto; line-height: 1.55; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: var(--paper-2); border: 1px solid var(--rule); padding: 1px 5px; color: var(--ink-navy); overflow-wrap: anywhere; }
+    pre { margin: 10px 0 18px; padding: 14px 16px; background: #0c1b33; color: #f4f7fc; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; overflow-x: auto; max-width: 100%; line-height: 1.55; }
     table { width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: 13.5px; }
     th { text-align: left; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; background: var(--paper-2); border-bottom: 1px solid var(--rule-strong); }
-    td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); overflow-wrap: anywhere; }
     .method { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; padding: 2px 6px; background: var(--tint); color: var(--ink-navy); border: 1px solid #9bb8f5; }
     .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 18px 0 28px; }
-    .card { border: 1px solid var(--rule-strong); padding: 16px 18px; background: var(--paper); }
+    .card { border: 1px solid var(--rule-strong); padding: 16px 18px; background: var(--paper); min-width: 0; }
     .card strong { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--navy); margin-bottom: 6px; }
     @media (max-width: 720px) {
+      .wrap { padding: 0 14px; }
+      .hdr-inner { padding: 10px 0; }
+      .hdr-inner img { height: 30px; }
+      .hdr-links { display: none; }
+      .docs-mobile-nav { display: block; }
+      .hero { padding: 24px 0 22px; }
+      .lede { font-size: 14px; }
+      main { padding: 22px 0 44px; }
       .cards { grid-template-columns: 1fr; }
       table, thead, tbody, tr, th, td { display: block; }
       thead { display: none; }
@@ -66,6 +112,22 @@ const DOCS_HTML = `<!doctype html>
         <a href="/api/v1">API Index</a>
         <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
       </nav>
+      <details class="docs-mobile-nav">
+        <summary aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </summary>
+        <nav class="docs-mobile-links" aria-label="Mobile navigation">
+          <a href="/">Explorer</a>
+          <a href="/lgus">Directory</a>
+          <a href="/regions">Regions</a>
+          <a href="/api/v1">API Index</a>
+          <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
+        </nav>
+      </details>
     </div>
   </header>
 

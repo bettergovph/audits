@@ -253,7 +253,7 @@ export function LocalityPage({
 
       {/* Locality Masthead Card */}
       <div className="ed-masthead" style={{ marginBottom: 24 }}>
-        <div className="ed-masthead-inner" style={{ padding: '28px 28px 26px' }}>
+        <div className="ed-masthead-inner locality-masthead-inner">
           <div className="ed-masthead-meta" style={{ marginBottom: 14, paddingBottom: 10 }}>
             <span>
               {fmtTierLabel(meta.type)} · {meta.region}
@@ -277,7 +277,7 @@ export function LocalityPage({
               </p>
             </div>
             {derived.latestOp && (
-              <div style={{ textAlign: 'right', background: '#ffffff', padding: '10px 14px', border: '1px solid var(--ed-navy-ink)' }}>
+              <div className="locality-opinion-box">
                 <div className="eyebrow" style={{ fontSize: 9.5, marginBottom: 4 }}>
                   Latest COA Audit Opinion (CY {derived.latestOp.fy})
                 </div>
@@ -414,11 +414,11 @@ export function LocalityPage({
         </div>
 
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 360px', flexWrap: 'wrap' }}>
+          <div className="locality-peer-row">
             <span className="eyebrow" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <GitCompare size={14} color="#0b4fd9" /> Compare Peer LGU:
             </span>
-            <div style={{ flex: '1 1 260px', maxWidth: 420 }}>
+            <div className="locality-peer-search">
               <LocalitySearch
                 directory={directory}
                 onSelect={handleSelectPeer}
@@ -610,7 +610,8 @@ export function LocalityPage({
                     As of December 31, {activeFin.fy} ({activeFin.std})
                   </div>
                 </div>
-                <table className="fs-table">
+                <div className="table-wrap">
+                  <table className="fs-table">
                   <thead>
                     <tr>
                       <th>Account / Line Item</th>
@@ -728,6 +729,7 @@ export function LocalityPage({
                     </tr>
                   </tbody>
                 </table>
+                </div>
               </div>
 
               {/* 2. Statement of Financial Performance & Cash Flows */}
@@ -740,6 +742,7 @@ export function LocalityPage({
                       For the Year Ended December 31, {activeFin.fy} ({activeFin.std})
                     </div>
                   </div>
+                  <div className="table-wrap">
                   <table className="fs-table">
                     <thead>
                       <tr>
@@ -859,6 +862,7 @@ export function LocalityPage({
                       </tr>
                     </tbody>
                   </table>
+                  </div>
                 </div>
 
                 {/* 3. Statement of Cash Flows */}
@@ -866,6 +870,7 @@ export function LocalityPage({
                   <div className="fs-statement-head">
                     <div className="fs-statement-title" style={{ fontSize: 14 }}>Statement of Cash Flows</div>
                   </div>
+                  <div className="table-wrap">
                   <table className="fs-table">
                     <tbody>
                       {activeHist && (
@@ -904,6 +909,7 @@ export function LocalityPage({
                       </tr>
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
             </div>
