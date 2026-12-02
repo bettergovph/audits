@@ -2,9 +2,13 @@
 # Large Source Archives & Regenerated Artifacts (hosted on Cloudflare R2)
 # -------------------------
 COA_LGU_AFR_2002-2025.zip
+COA_NGA_AFR_1997-2025.zip
 data/*.sqlite
 data/*.sqlite3
 data/*.csv
+data/nga_2025/
+data/nga_all/
+data/nga_years/
 
 # Keep web/public/data/*.json tracked for zero-setup contributor frontend dev
 
