@@ -200,12 +200,11 @@ export default function App() {
         <div className="ed-beta-inner">
           <div className="ed-beta-left">
             <span className="ed-beta-flag">BetterGov.ph · Public Finance</span>
-            <span className="ed-beta-long">
+            <span>
               Commission on Audit (COA) Annual Financial Reports — Local Government Units (CY 2002–2025)
             </span>
-            <span className="ed-beta-short">COA LGU Reports (2002–2025)</span>
           </div>
-          <span className="mono ed-beta-count" style={{ fontSize: 11, opacity: 0.9 }}>
+          <span className="mono" style={{ fontSize: 11, opacity: 0.9 }}>
             {overview ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years` : 'Loading archive...'}
           </span>
         </div>

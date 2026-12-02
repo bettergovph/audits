@@ -114,10 +114,6 @@ h4 {
   white-space: nowrap;
 }
 
-.ed-beta-short {
-  display: none;
-}
-
 /* Sticky Paper-White Header */
 .app-header {
   position: sticky;
@@ -1239,6 +1235,7 @@ table.fs-table tr.fs-total td {
 }
 
 @media (max-width: 900px) {
+  .ed-beta-bar,
   .header-controls,
   .nav-tabs {
     display: none;
@@ -1275,18 +1272,6 @@ table.fs-table tr.fs-total td {
 }
 
 @media (max-width: 640px) {
-  .ed-beta-inner {
-    padding: 6px 14px;
-    gap: 8px;
-    font-size: 11px;
-  }
-  .ed-beta-long,
-  .ed-beta-count {
-    display: none;
-  }
-  .ed-beta-short {
-    display: inline;
-  }
   .header-inner,
   .ed-masthead-inner,
   .app-main,
