@@ -1,0 +1,587 @@
+{
+  "psa_active_coverage": {
+    "provinces_total": 82,
+    "provinces_matched": 82,
+    "missing_provinces": [],
+    "cities_total": 149,
+    "cities_matched": 149,
+    "missing_cities": [],
+    "municipalities_psa_total": 1493,
+    "municipalities_psa_matched": 1491
+  },
+  "db_lgus_stats": {
+    "province": {
+      "total_db": 99,
+      "matched_db": 90
+    },
+    "city": {
+      "total_db": 298,
+      "matched_db": 210
+    },
+    "municipality": {
+      "total_db": 4025,
+      "matched_db": 2971
+    }
+  },
+  "recent_2022_2025_coverage": {
+    "province": {
+      "distinct_2022_2025": 83,
+      "matched_psgc": 82
+    },
+    "city": {
+      "distinct_2022_2025": 150,
+      "matched_psgc": 150
+    },
+    "municipality": {
+      "distinct_2022_2025": 1545,
+      "matched_psgc": 1527
+    }
+  },
+  "unmatched_counts": {
+    "province": 9,
+    "city": 88,
+    "municipality": 1054
+  },
+  "unmatched_samples": {
+    "province": [
+      {
+        "lgu_id": 1617,
+        "name": "Maguindanao",
+        "province": "",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 6527,
+        "name": "Shariff Kabunsuan",
+        "province": "",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 14503,
+        "name": "Abra Apayao",
+        "province": "",
+        "region": "CAR"
+      },
+      {
+        "lgu_id": 14504,
+        "name": "Kalinga Mountain Province",
+        "province": "",
+        "region": "CAR"
+      },
+      {
+        "lgu_id": 14540,
+        "name": "Northern Samar Samar Southern Leyte",
+        "province": "",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 14574,
+        "name": "South Cotabato Sultan Kudarat",
+        "province": "",
+        "region": "R12"
+      },
+      {
+        "lgu_id": 14582,
+        "name": "Maguindanao Sulu",
+        "province": "",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 15652,
+        "name": "LGU AUDIT Cagayan",
+        "province": "",
+        "region": "R02"
+      },
+      {
+        "lgu_id": 15653,
+        "name": "LGU A Nueva Vizcaya",
+        "province": "",
+        "region": "R02"
+      }
+    ],
+    "city": [
+      {
+        "lgu_id": 1733,
+        "name": "Misamis Occidental",
+        "province": "Lanao del Norte",
+        "region": "R10"
+      },
+      {
+        "lgu_id": 4574,
+        "name": "Science City of Muno",
+        "province": "",
+        "region": "CAR"
+      },
+      {
+        "lgu_id": 14499,
+        "name": "Malabon Mandaluyong",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14500,
+        "name": "Manila Marikina",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14501,
+        "name": "Navotas Para\u00f1aque",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14502,
+        "name": "Pasay Pasig Quezon",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14515,
+        "name": "Science of Mu\u00f1oz",
+        "province": "",
+        "region": "R03"
+      },
+      {
+        "lgu_id": 14536,
+        "name": "Iloilo Passi",
+        "province": "",
+        "region": "R06"
+      },
+      {
+        "lgu_id": 14541,
+        "name": "Baybay Borongan Calbayog",
+        "province": "",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 14542,
+        "name": "Maasin Ormoc Tacloban",
+        "province": "",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 14571,
+        "name": "Island Garden of Samal",
+        "province": "",
+        "region": "R11"
+      },
+      {
+        "lgu_id": 14575,
+        "name": "General Santos Kidapawan",
+        "province": "",
+        "region": "R12"
+      },
+      {
+        "lgu_id": 14576,
+        "name": "Koronadal Tacurong",
+        "province": "",
+        "region": "R12"
+      },
+      {
+        "lgu_id": 14602,
+        "name": "San Carlos",
+        "province": "",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 14603,
+        "name": "Talisay",
+        "province": "",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 14618,
+        "name": "Modifi Makati",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14619,
+        "name": "Unmo Navotas",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14620,
+        "name": "Unqu Para\u00f1aque",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14621,
+        "name": "Unmo Pasay",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14623,
+        "name": "Lungsod ng Maynila",
+        "province": "",
+        "region": "NCR"
+      },
+      {
+        "lgu_id": 14657,
+        "name": "Batac City Laoag",
+        "province": "Ilocos Norte",
+        "region": "R01"
+      },
+      {
+        "lgu_id": 14746,
+        "name": "San Jose del",
+        "province": "Aurora",
+        "region": "R03"
+      },
+      {
+        "lgu_id": 14747,
+        "name": "Monte",
+        "province": "Aurora",
+        "region": "R03"
+      },
+      {
+        "lgu_id": 14775,
+        "name": "Science City of",
+        "province": "Aurora",
+        "region": "R03"
+      },
+      {
+        "lgu_id": 14848,
+        "name": "Modi Dasmari\u00f1as",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14879,
+        "name": "Modifi Bay",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14880,
+        "name": "Modifi Calauan",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14881,
+        "name": "Cavinti",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14882,
+        "name": "Modifi Famy",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14883,
+        "name": "Modif Kalayaan",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14884,
+        "name": "Unmo Liliw",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14885,
+        "name": "Los Ba\u00f1os",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14886,
+        "name": "Modif Luisiana",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14887,
+        "name": "Unmodi Lumban",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14888,
+        "name": "Modifie Mabitac",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14889,
+        "name": "Modifie Magdalena",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14890,
+        "name": "Unmodi Majayjay",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14891,
+        "name": "Modif Nagcarlan",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14892,
+        "name": "Modi Paete",
+        "province": "Batangas",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 14894,
+        "name": "Pagsanjan",
+        "province": "Batangas",
+        "region": "R04A"
+      }
+    ],
+    "municipality": [
+      {
+        "lgu_id": 426,
+        "name": "Gen. E Aguinaldo",
+        "province": "Cavite",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 427,
+        "name": "Gen. Alvarez",
+        "province": "Cavite",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 714,
+        "name": "Patnanongan",
+        "province": "Antique",
+        "region": "R06"
+      },
+      {
+        "lgu_id": 715,
+        "name": "San Jose de Bautista",
+        "province": "Antique",
+        "region": "R06"
+      },
+      {
+        "lgu_id": 782,
+        "name": "D.S. Bendicto",
+        "province": "Negros Occidental",
+        "region": "NIR"
+      },
+      {
+        "lgu_id": 793,
+        "name": "Palupandan",
+        "province": "Negros Occidental",
+        "region": "NIR"
+      },
+      {
+        "lgu_id": 830,
+        "name": "Panhlao",
+        "province": "Bohol",
+        "region": "R07"
+      },
+      {
+        "lgu_id": 832,
+        "name": "Pres. Garcia",
+        "province": "Bohol",
+        "region": "R07"
+      },
+      {
+        "lgu_id": 854,
+        "name": "Bolj0-on",
+        "province": "Cebu",
+        "region": "R07"
+      },
+      {
+        "lgu_id": 927,
+        "name": "Gen. Mcarthur",
+        "province": "Eastern Samar",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 981,
+        "name": "San Jose de Bauan",
+        "province": "Samar",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 986,
+        "name": "Tallora",
+        "province": "Samar",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 1008,
+        "name": "Tomas Uppos",
+        "province": "Southern Leyte",
+        "region": "R08"
+      },
+      {
+        "lgu_id": 1017,
+        "name": "Leon Postigo",
+        "province": "Zamboanga del Norte",
+        "region": "R09"
+      },
+      {
+        "lgu_id": 1024,
+        "name": "Roxas",
+        "province": "Zamboanga del Norte",
+        "region": "R09"
+      },
+      {
+        "lgu_id": 1026,
+        "name": "Sergio Osme\u00f1a",
+        "province": "Zamboanga del Norte",
+        "region": "R09"
+      },
+      {
+        "lgu_id": 1071,
+        "name": "R.T. Lim",
+        "province": "Zamboanga Sibugay",
+        "region": "R09"
+      },
+      {
+        "lgu_id": 1092,
+        "name": "Nunumgan",
+        "province": "Lanao del Norte",
+        "region": "R10"
+      },
+      {
+        "lgu_id": 1095,
+        "name": "Poona Piagao",
+        "province": "Lanao del Norte",
+        "region": "R10"
+      },
+      {
+        "lgu_id": 1108,
+        "name": "Don Victorino",
+        "province": "Misamis Occidental",
+        "region": "R10"
+      },
+      {
+        "lgu_id": 1152,
+        "name": "Dujali",
+        "province": "Davao del Norte",
+        "region": "R11"
+      },
+      {
+        "lgu_id": 1180,
+        "name": "Saranggani",
+        "province": "Davao del Sur",
+        "region": "R11"
+      },
+      {
+        "lgu_id": 1199,
+        "name": "Alabael",
+        "province": "Sarangani",
+        "region": "R12"
+      },
+      {
+        "lgu_id": 1200,
+        "name": "Gian",
+        "province": "Sarangani",
+        "region": "R12"
+      },
+      {
+        "lgu_id": 1224,
+        "name": "Ninoy Aquino",
+        "province": "Sultan Kudarat",
+        "region": "R12"
+      },
+      {
+        "lgu_id": 1242,
+        "name": "Jobonga",
+        "province": "Agusan del Norte",
+        "region": "R13"
+      },
+      {
+        "lgu_id": 1247,
+        "name": "R. T. Romualdes",
+        "province": "Agusan del Norte",
+        "region": "R13"
+      },
+      {
+        "lgu_id": 1311,
+        "name": "Lumbayangue",
+        "province": "Lanao del Sur",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1344,
+        "name": "Panglima Tahil",
+        "province": "Sulu",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1349,
+        "name": "Banguingui(Tongkil)",
+        "province": "Sulu",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1365,
+        "name": "Mohammad Ajul",
+        "province": "Basilan",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1386,
+        "name": "S.K. Pendatun",
+        "province": "Maguindanao",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1412,
+        "name": "Orano",
+        "province": "Bataan",
+        "region": "R03"
+      },
+      {
+        "lgu_id": 1416,
+        "name": "GMA",
+        "province": "Cavite",
+        "region": "R04A"
+      },
+      {
+        "lgu_id": 1456,
+        "name": "Impasug-0n",
+        "province": "Bukidnon",
+        "region": "R10"
+      },
+      {
+        "lgu_id": 1460,
+        "name": "Kitaokitao",
+        "province": "Bukidnon",
+        "region": "R10"
+      },
+      {
+        "lgu_id": 1476,
+        "name": "BurPilSanid",
+        "province": "Surigao del Norte",
+        "region": "R13"
+      },
+      {
+        "lgu_id": 1478,
+        "name": "Buntong",
+        "province": "Lanao del Sur",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1483,
+        "name": "Hdj Muthamad",
+        "province": "Basilan",
+        "region": "BARMM"
+      },
+      {
+        "lgu_id": 1487,
+        "name": "Unkaya Pukan",
+        "province": "Basilan",
+        "region": "BARMM"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "fiscal_year": 2008,
+    "provinces": 62,
+    "cities": 101,
+    "opinions": 160,
+    "collisions": []
+  },
+  {
+    "fiscal_year": 2009,
+    "provinces": 66,
+    "cities": 98,
+    "opinions": 160,
+    "collisions": []
+  },
+  {
+    "fiscal_year": 2010,
+    "provinces": 73,
+    "cities": 113,
+    "opinions": 186,
+    "collisions": []
+  },
+  {
+    "fiscal_year": 2012,
+    "provinces": 79,
+    "cities": 145,
+    "opinions": 224,
+    "collisions": []
+  }
+]

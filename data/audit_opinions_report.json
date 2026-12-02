@@ -1,0 +1,349 @@
+[
+  {
+    "fiscal_year": 2018,
+    "parsed": 1683,
+    "inserted": 1671,
+    "tiers": {
+      "city": 105,
+      "component_unit": 3,
+      "municipality": 1504,
+      "province": 59
+    },
+    "opinions": {
+      "Qualified": 1476,
+      "Unmodified": 121,
+      "Adverse": 20,
+      "Not Audited": 42,
+      "Disclaimer": 12
+    },
+    "collision_count": 12,
+    "collisions_sample": [
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Ilocos Sur",
+        "name": "Burgos",
+        "page": 43,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Ilocos Sur",
+        "name": "San Juan",
+        "page": 44,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Isabela",
+        "name": "Roxas",
+        "page": 73,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Pampanga",
+        "name": "Tarlac City",
+        "page": 103,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Batangas",
+        "name": "Calatagan",
+        "page": 114,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Occidental Mindoro",
+        "name": "Magsaysay",
+        "page": 192,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Occidental Mindoro",
+        "name": "Rizal",
+        "page": 192,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Occidental Mindoro",
+        "name": "Roxas",
+        "page": 193,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Masbate",
+        "name": "Sorsogon City",
+        "page": 219,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Davao del Norte",
+        "name": "Talaingod",
+        "page": 396,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Agusan del Norte",
+        "name": "San Benito",
+        "page": 431,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2018,
+        "type": "municipality",
+        "prov": "Agusan del Norte",
+        "name": "San Francisco",
+        "page": 432,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      }
+    ]
+  },
+  {
+    "fiscal_year": 2019,
+    "parsed": 1479,
+    "inserted": 1479,
+    "tiers": {
+      "city": 133,
+      "municipality": 1272,
+      "province": 72,
+      "component_unit": 2
+    },
+    "opinions": {
+      "Qualified": 1300,
+      "Unmodified": 137,
+      "Not Audited": 24,
+      "Adverse": 8,
+      "Disclaimer": 10
+    },
+    "collision_count": 0,
+    "collisions_sample": []
+  },
+  {
+    "fiscal_year": 2020,
+    "parsed": 1703,
+    "inserted": 1703,
+    "tiers": {
+      "city": 146,
+      "municipality": 1473,
+      "component_unit": 4,
+      "province": 80
+    },
+    "opinions": {
+      "Qualified": 1510,
+      "Unmodified": 136,
+      "Not Audited": 35,
+      "Adverse": 9,
+      "Disclaimer": 13
+    },
+    "collision_count": 0,
+    "collisions_sample": []
+  },
+  {
+    "fiscal_year": 2021,
+    "parsed": 1709,
+    "inserted": 1699,
+    "tiers": {
+      "city": 162,
+      "component_unit": 3,
+      "municipality": 1499,
+      "province": 35
+    },
+    "opinions": {
+      "Qualified": 1476,
+      "Unmodified": 179,
+      "Not Audited": 23,
+      "Adverse": 9,
+      "Disclaimer": 12
+    },
+    "collision_count": 10,
+    "collisions_sample": [
+      {
+        "fy": 2021,
+        "type": "city",
+        "prov": "",
+        "name": "Quezon City",
+        "page": 12,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Ilocos Sur",
+        "name": "Modifie Burgos",
+        "page": 48,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Marinduque",
+        "name": "Magsaysay",
+        "page": 217,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Marinduque",
+        "name": "Rizal",
+        "page": 217,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Marinduque",
+        "name": "Roxas",
+        "page": 217,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Camarines Sur",
+        "name": "Bato",
+        "page": 241,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Camarines Sur",
+        "name": "San Fernando",
+        "page": 248,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "Biliran",
+        "name": "Modi Leyte",
+        "page": 338,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "",
+        "name": "Ampatuan",
+        "page": 528,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2021,
+        "type": "municipality",
+        "prov": "",
+        "name": "Ampatuan",
+        "page": 529,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      }
+    ]
+  },
+  {
+    "fiscal_year": 2022,
+    "parsed": 1698,
+    "inserted": 1698,
+    "tiers": {
+      "city": 146,
+      "component_unit": 4,
+      "municipality": 1468,
+      "province": 80
+    },
+    "opinions": {
+      "Qualified": 1465,
+      "Unmodified": 187,
+      "Not Audited": 25,
+      "Adverse": 16,
+      "Disclaimer": 5
+    },
+    "collision_count": 0,
+    "collisions_sample": []
+  },
+  {
+    "fiscal_year": 2023,
+    "parsed": 1686,
+    "inserted": 1685,
+    "tiers": {
+      "city": 148,
+      "municipality": 1451,
+      "component_unit": 4,
+      "province": 82
+    },
+    "opinions": {
+      "Qualified": 1434,
+      "Unmodified": 221,
+      "Not Audited": 13,
+      "Adverse": 11,
+      "Disclaimer": 6
+    },
+    "collision_count": 1,
+    "collisions_sample": [
+      {
+        "fy": 2023,
+        "type": "city",
+        "prov": "Negros Occidental",
+        "name": "La Carlota",
+        "page": 215,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      }
+    ]
+  },
+  {
+    "fiscal_year": 2024,
+    "parsed": 1706,
+    "inserted": 1706,
+    "tiers": {
+      "city": 147,
+      "municipality": 1473,
+      "component_unit": 4,
+      "province": 82
+    },
+    "opinions": {
+      "Unmodified": 238,
+      "Qualified": 1431,
+      "Not Audited": 21,
+      "Adverse": 7,
+      "Disclaimer": 9
+    },
+    "collision_count": 0,
+    "collisions_sample": []
+  },
+  {
+    "fiscal_year": 2025,
+    "parsed": 1708,
+    "inserted": 1708,
+    "tiers": {
+      "city": 154,
+      "municipality": 1470,
+      "component_unit": 4,
+      "province": 80
+    },
+    "opinions": {
+      "Unmodified": 273,
+      "Qualified": 1400,
+      "Not Audited": 26,
+      "Adverse": 4,
+      "Disclaimer": 5
+    },
+    "collision_count": 0,
+    "collisions_sample": []
+  }
+]

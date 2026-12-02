@@ -1,0 +1,646 @@
+{
+  "csv_exports": {
+    "lgus_enriched.csv": 4439,
+    "lgu_financial_profiles.csv": 41298,
+    "lgu_historical_line_items.csv": 10695,
+    "barangay_financial_profiles.csv": 25709,
+    "lgu_audit_opinions.csv": 14035
+  },
+  "v_lgu_yoy_financials_count": 41297,
+  "coverage_by_year": [
+    {
+      "fiscal_year": 2002,
+      "provinces": 82,
+      "cities": 115,
+      "municipalities": 1552,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 1749,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2003,
+      "provinces": 78,
+      "cities": 117,
+      "municipalities": 1718,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 1913,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2004,
+      "provinces": 80,
+      "cities": 121,
+      "municipalities": 1599,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 1800,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2005,
+      "provinces": 78,
+      "cities": 122,
+      "municipalities": 1552,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 1752,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2006,
+      "provinces": 76,
+      "cities": 117,
+      "municipalities": 1513,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 1706,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2007,
+      "provinces": 79,
+      "cities": 139,
+      "municipalities": 1557,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 1775,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2008,
+      "provinces": 62,
+      "cities": 101,
+      "municipalities": 1402,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 0,
+      "historical_line_items": 0,
+      "audit_opinions": 160
+    },
+    {
+      "fiscal_year": 2009,
+      "provinces": 66,
+      "cities": 96,
+      "municipalities": 1464,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 0,
+      "historical_line_items": 0,
+      "audit_opinions": 160
+    },
+    {
+      "fiscal_year": 2010,
+      "provinces": 73,
+      "cities": 111,
+      "municipalities": 1483,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1542,
+      "historical_line_items": 0,
+      "audit_opinions": 186
+    },
+    {
+      "fiscal_year": 2011,
+      "provinces": 80,
+      "cities": 139,
+      "municipalities": 1496,
+      "other_lgu_types": 0,
+      "barangay_aggregates": 1591,
+      "historical_line_items": 0,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2012,
+      "provinces": 79,
+      "cities": 143,
+      "municipalities": 1459,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1480,
+      "historical_line_items": 0,
+      "audit_opinions": 224
+    },
+    {
+      "fiscal_year": 2013,
+      "provinces": 80,
+      "cities": 144,
+      "municipalities": 1490,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1633,
+      "historical_line_items": 0,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2014,
+      "provinces": 80,
+      "cities": 144,
+      "municipalities": 1490,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1634,
+      "historical_line_items": 0,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2015,
+      "provinces": 80,
+      "cities": 144,
+      "municipalities": 1489,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1627,
+      "historical_line_items": 0,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2016,
+      "provinces": 81,
+      "cities": 145,
+      "municipalities": 1490,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1553,
+      "historical_line_items": 0,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2017,
+      "provinces": 81,
+      "cities": 145,
+      "municipalities": 1489,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1617,
+      "historical_line_items": 0,
+      "audit_opinions": 0
+    },
+    {
+      "fiscal_year": 2018,
+      "provinces": 81,
+      "cities": 145,
+      "municipalities": 1490,
+      "other_lgu_types": 2,
+      "barangay_aggregates": 1634,
+      "historical_line_items": 0,
+      "audit_opinions": 1666
+    },
+    {
+      "fiscal_year": 2019,
+      "provinces": 81,
+      "cities": 146,
+      "municipalities": 1486,
+      "other_lgu_types": 4,
+      "barangay_aggregates": 1634,
+      "historical_line_items": 0,
+      "audit_opinions": 1456
+    },
+    {
+      "fiscal_year": 2020,
+      "provinces": 81,
+      "cities": 146,
+      "municipalities": 1488,
+      "other_lgu_types": 4,
+      "barangay_aggregates": 1631,
+      "historical_line_items": 0,
+      "audit_opinions": 1702
+    },
+    {
+      "fiscal_year": 2021,
+      "provinces": 81,
+      "cities": 146,
+      "municipalities": 1488,
+      "other_lgu_types": 5,
+      "barangay_aggregates": 1636,
+      "historical_line_items": 0,
+      "audit_opinions": 1690
+    },
+    {
+      "fiscal_year": 2022,
+      "provinces": 81,
+      "cities": 147,
+      "municipalities": 1487,
+      "other_lgu_types": 5,
+      "barangay_aggregates": 1595,
+      "historical_line_items": 0,
+      "audit_opinions": 1698
+    },
+    {
+      "fiscal_year": 2023,
+      "provinces": 82,
+      "cities": 149,
+      "municipalities": 1485,
+      "other_lgu_types": 4,
+      "barangay_aggregates": 1625,
+      "historical_line_items": 0,
+      "audit_opinions": 1684
+    },
+    {
+      "fiscal_year": 2024,
+      "provinces": 82,
+      "cities": 149,
+      "municipalities": 1485,
+      "other_lgu_types": 4,
+      "barangay_aggregates": 1641,
+      "historical_line_items": 0,
+      "audit_opinions": 1706
+    },
+    {
+      "fiscal_year": 2025,
+      "provinces": 82,
+      "cities": 149,
+      "municipalities": 1492,
+      "other_lgu_types": 4,
+      "barangay_aggregates": 1636,
+      "historical_line_items": 0,
+      "audit_opinions": 1703
+    }
+  ],
+  "yoy_spot_check": {
+    "NCR_city": [
+      {
+        "fiscal_year": 2002,
+        "region_code": "NCR",
+        "lgu_type": "city",
+        "accounting_standard": "NGAS",
+        "lgu_count": 13,
+        "assets_b": 72.44,
+        "rev_b": 27.53
+      },
+      {
+        "fiscal_year": 2008,
+        "region_code": "NCR",
+        "lgu_type": "city",
+        "accounting_standard": "NGAS",
+        "lgu_count": 17,
+        "assets_b": 128.98,
+        "rev_b": 47.64
+      },
+      {
+        "fiscal_year": 2015,
+        "region_code": "NCR",
+        "lgu_type": "city",
+        "accounting_standard": "PPSAS",
+        "lgu_count": 16,
+        "assets_b": 244.16,
+        "rev_b": 90.59
+      },
+      {
+        "fiscal_year": 2020,
+        "region_code": "NCR",
+        "lgu_type": "city",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 16,
+        "assets_b": 972.89,
+        "rev_b": 139.87
+      },
+      {
+        "fiscal_year": 2024,
+        "region_code": "NCR",
+        "lgu_type": "city",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 16,
+        "assets_b": 1145.57,
+        "rev_b": 177.82
+      },
+      {
+        "fiscal_year": 2025,
+        "region_code": "NCR",
+        "lgu_type": "city",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 16,
+        "assets_b": 1251.72,
+        "rev_b": 191.73
+      }
+    ],
+    "R04A_province": [
+      {
+        "fiscal_year": 2002,
+        "region_code": "R04A",
+        "lgu_type": "province",
+        "accounting_standard": "NGAS",
+        "lgu_count": 6,
+        "assets_b": 10.67,
+        "rev_b": 5.43
+      },
+      {
+        "fiscal_year": 2008,
+        "region_code": "R04A",
+        "lgu_type": "province",
+        "accounting_standard": "NGAS",
+        "lgu_count": 4,
+        "assets_b": 14.55,
+        "rev_b": 6.98
+      },
+      {
+        "fiscal_year": 2015,
+        "region_code": "R04A",
+        "lgu_type": "province",
+        "accounting_standard": "PPSAS",
+        "lgu_count": 5,
+        "assets_b": 34.14,
+        "rev_b": 15.32
+      },
+      {
+        "fiscal_year": 2020,
+        "region_code": "R04A",
+        "lgu_type": "province",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 5,
+        "assets_b": 87.09,
+        "rev_b": 22.8
+      },
+      {
+        "fiscal_year": 2024,
+        "region_code": "R04A",
+        "lgu_type": "province",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 5,
+        "assets_b": 134.65,
+        "rev_b": 32.81
+      },
+      {
+        "fiscal_year": 2025,
+        "region_code": "R04A",
+        "lgu_type": "province",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 5,
+        "assets_b": 149.57,
+        "rev_b": 38.18
+      }
+    ],
+    "R07_municipality": [
+      {
+        "fiscal_year": 2002,
+        "region_code": "R07",
+        "lgu_type": "municipality",
+        "accounting_standard": "NGAS",
+        "lgu_count": 94,
+        "assets_b": 4.19,
+        "rev_b": 2.64
+      },
+      {
+        "fiscal_year": 2008,
+        "region_code": "R07",
+        "lgu_type": "municipality",
+        "accounting_standard": "NGAS",
+        "lgu_count": 91,
+        "assets_b": 8.01,
+        "rev_b": 4.51
+      },
+      {
+        "fiscal_year": 2015,
+        "region_code": "R07",
+        "lgu_type": "municipality",
+        "accounting_standard": "PPSAS",
+        "lgu_count": 91,
+        "assets_b": 15.64,
+        "rev_b": 9.34
+      },
+      {
+        "fiscal_year": 2020,
+        "region_code": "R07",
+        "lgu_type": "municipality",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 91,
+        "assets_b": 38.75,
+        "rev_b": 13.36
+      },
+      {
+        "fiscal_year": 2024,
+        "region_code": "R07",
+        "lgu_type": "municipality",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 91,
+        "assets_b": 65.06,
+        "rev_b": 21.53
+      },
+      {
+        "fiscal_year": 2025,
+        "region_code": "R07",
+        "lgu_type": "municipality",
+        "accounting_standard": "IPSAS",
+        "lgu_count": 91,
+        "assets_b": 73.27,
+        "rev_b": 24.0
+      }
+    ]
+  },
+  "per_capita_2024_top5": [
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Makati",
+      "province_name": "",
+      "lgu_type": "city",
+      "income_class": "1st",
+      "city_class": "HUC",
+      "reference_population": 309770,
+      "assets_pc": 794461.96,
+      "rev_pc": 70622.22
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Sigay",
+      "province_name": "Ilocos Sur",
+      "lgu_type": "municipality",
+      "income_class": "5th",
+      "city_class": null,
+      "reference_population": 2577,
+      "assets_pc": 667275.9,
+      "rev_pc": 115709.35
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Pilar",
+      "province_name": "Abra",
+      "lgu_type": "municipality",
+      "income_class": "5th",
+      "city_class": null,
+      "reference_population": 10498,
+      "assets_pc": 362180.89,
+      "rev_pc": 123218.04
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "San Emilio",
+      "province_name": "Ilocos Sur",
+      "lgu_type": "municipality",
+      "income_class": "4th",
+      "city_class": null,
+      "reference_population": 7513,
+      "assets_pc": 356332.09,
+      "rev_pc": 72179.82
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "G. del Pilar",
+      "province_name": "Ilocos Sur",
+      "lgu_type": "municipality",
+      "income_class": "5th",
+      "city_class": null,
+      "reference_population": 4385,
+      "assets_pc": 320781.53,
+      "rev_pc": 75484.83
+    }
+  ],
+  "per_capita_2024_bottom5": [
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Pantao-Ragat",
+      "province_name": "Lanao del Norte",
+      "lgu_type": "municipality",
+      "income_class": "4th",
+      "city_class": null,
+      "reference_population": 32557,
+      "assets_pc": 757.99,
+      "rev_pc": 4625.33
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Tamparan",
+      "province_name": "Lanao del Sur",
+      "lgu_type": "municipality",
+      "income_class": "5th*",
+      "city_class": null,
+      "reference_population": 37190,
+      "assets_pc": 1183.84,
+      "rev_pc": 4474.05
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Mapun",
+      "province_name": "Tawi-Tawi",
+      "lgu_type": "municipality",
+      "income_class": "4th",
+      "city_class": null,
+      "reference_population": 29218,
+      "assets_pc": 1584.19,
+      "rev_pc": 5613.05
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Datu Odin Sinsuat",
+      "province_name": "Maguindanao del Norte",
+      "lgu_type": "municipality",
+      "income_class": "2nd",
+      "city_class": null,
+      "reference_population": 152907,
+      "assets_pc": 1791.3,
+      "rev_pc": 2973.06
+    },
+    {
+      "fiscal_year": 2024,
+      "canonical_name": "Jolo",
+      "province_name": "Sulu",
+      "lgu_type": "municipality",
+      "income_class": "1st",
+      "city_class": null,
+      "reference_population": 137266,
+      "assets_pc": 2053.91,
+      "rev_pc": 2809.95
+    }
+  ],
+  "audit_opinions_by_year": [
+    {
+      "fiscal_year": 2008,
+      "total": 160,
+      "Unmodified": 33,
+      "Qualified": 113,
+      "Adverse": 1,
+      "Disclaimer": 13,
+      "Not Audited": 0
+    },
+    {
+      "fiscal_year": 2009,
+      "total": 160,
+      "Unmodified": 20,
+      "Qualified": 125,
+      "Adverse": 2,
+      "Disclaimer": 13,
+      "Not Audited": 0
+    },
+    {
+      "fiscal_year": 2010,
+      "total": 186,
+      "Unmodified": 24,
+      "Qualified": 141,
+      "Adverse": 6,
+      "Disclaimer": 15,
+      "Not Audited": 0
+    },
+    {
+      "fiscal_year": 2012,
+      "total": 224,
+      "Unmodified": 20,
+      "Qualified": 177,
+      "Adverse": 12,
+      "Disclaimer": 15,
+      "Not Audited": 0
+    },
+    {
+      "fiscal_year": 2018,
+      "total": 1666,
+      "Unmodified": 121,
+      "Qualified": 1473,
+      "Adverse": 20,
+      "Disclaimer": 11,
+      "Not Audited": 41
+    },
+    {
+      "fiscal_year": 2019,
+      "total": 1456,
+      "Unmodified": 136,
+      "Qualified": 1278,
+      "Adverse": 8,
+      "Disclaimer": 10,
+      "Not Audited": 24
+    },
+    {
+      "fiscal_year": 2020,
+      "total": 1702,
+      "Unmodified": 135,
+      "Qualified": 1510,
+      "Adverse": 9,
+      "Disclaimer": 13,
+      "Not Audited": 35
+    },
+    {
+      "fiscal_year": 2021,
+      "total": 1690,
+      "Unmodified": 179,
+      "Qualified": 1468,
+      "Adverse": 9,
+      "Disclaimer": 12,
+      "Not Audited": 22
+    },
+    {
+      "fiscal_year": 2022,
+      "total": 1698,
+      "Unmodified": 187,
+      "Qualified": 1465,
+      "Adverse": 16,
+      "Disclaimer": 5,
+      "Not Audited": 25
+    },
+    {
+      "fiscal_year": 2023,
+      "total": 1684,
+      "Unmodified": 221,
+      "Qualified": 1433,
+      "Adverse": 11,
+      "Disclaimer": 6,
+      "Not Audited": 13
+    },
+    {
+      "fiscal_year": 2024,
+      "total": 1706,
+      "Unmodified": 238,
+      "Qualified": 1431,
+      "Adverse": 7,
+      "Disclaimer": 9,
+      "Not Audited": 21
+    },
+    {
+      "fiscal_year": 2025,
+      "total": 1703,
+      "Unmodified": 273,
+      "Qualified": 1395,
+      "Adverse": 4,
+      "Disclaimer": 5,
+      "Not Audited": 26
+    }
+  ]
+}

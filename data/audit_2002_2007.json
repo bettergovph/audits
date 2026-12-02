@@ -1,0 +1,290 @@
+{
+  "stats_by_year": {
+    "2002": {
+      "province": {
+        "bs_left": 78,
+        "bs_right": 78,
+        "ie_left": 84,
+        "ie_right": 78,
+        "cf": 0,
+        "joined": 84
+      },
+      "city": {
+        "bs_left": 116,
+        "bs_right": 116,
+        "ie_left": 116,
+        "ie_right": 114,
+        "cf": 0,
+        "joined": 116
+      },
+      "municipality": {
+        "bs_left": 1497,
+        "bs_right": 1497,
+        "ie_left": 1527,
+        "ie_right": 1494,
+        "cf": 0,
+        "joined": 1608
+      }
+    },
+    "2003": {
+      "province": {
+        "bs_left": 78,
+        "bs_right": 78,
+        "ie_left": 78,
+        "ie_right": 78,
+        "cf": 76,
+        "joined": 79
+      },
+      "city": {
+        "bs_left": 115,
+        "bs_right": 115,
+        "ie_left": 118,
+        "ie_right": 115,
+        "cf": 114,
+        "joined": 118
+      },
+      "municipality": {
+        "bs_left": 1494,
+        "bs_right": 1535,
+        "ie_left": 1579,
+        "ie_right": 1499,
+        "cf": 1451,
+        "joined": 1850
+      }
+    },
+    "2004": {
+      "province": {
+        "bs_left": 74,
+        "bs_right": 74,
+        "ie_left": 78,
+        "ie_right": 78,
+        "cf": 78,
+        "joined": 81
+      },
+      "city": {
+        "bs_left": 117,
+        "bs_right": 117,
+        "ie_left": 117,
+        "ie_right": 117,
+        "cf": 117,
+        "joined": 121
+      },
+      "municipality": {
+        "bs_left": 1432,
+        "bs_right": 1417,
+        "ie_left": 1494,
+        "ie_right": 1494,
+        "cf": 1423,
+        "joined": 1636
+      }
+    },
+    "2005": {
+      "province": {
+        "bs_left": 78,
+        "bs_right": 78,
+        "ie_left": 78,
+        "ie_right": 78,
+        "cf": 78,
+        "joined": 79
+      },
+      "city": {
+        "bs_left": 117,
+        "bs_right": 123,
+        "ie_left": 117,
+        "ie_right": 122,
+        "cf": 118,
+        "joined": 122
+      },
+      "municipality": {
+        "bs_left": 1475,
+        "bs_right": 1475,
+        "ie_left": 1504,
+        "ie_right": 1505,
+        "cf": 1496,
+        "joined": 1595
+      }
+    },
+    "2006": {
+      "province": {
+        "bs_left": 76,
+        "bs_right": 75,
+        "ie_left": 76,
+        "ie_right": 76,
+        "cf": 73,
+        "joined": 77
+      },
+      "city": {
+        "bs_left": 115,
+        "bs_right": 115,
+        "ie_left": 115,
+        "ie_right": 119,
+        "cf": 113,
+        "joined": 117
+      },
+      "municipality": {
+        "bs_left": 1451,
+        "bs_right": 1450,
+        "ie_left": 1454,
+        "ie_right": 1458,
+        "cf": 1407,
+        "joined": 1553
+      }
+    },
+    "2007": {
+      "province": {
+        "bs_left": 79,
+        "bs_right": 79,
+        "ie_left": 79,
+        "ie_right": 79,
+        "cf": 75,
+        "joined": 80
+      },
+      "city": {
+        "bs_left": 134,
+        "bs_right": 139,
+        "ie_left": 134,
+        "ie_right": 134,
+        "cf": 133,
+        "joined": 139
+      },
+      "municipality": {
+        "bs_left": 1589,
+        "bs_right": 1490,
+        "ie_left": 1451,
+        "ie_right": 1451,
+        "cf": 1422,
+        "joined": 1660
+      }
+    }
+  },
+  "collisions_count": 0,
+  "collisions_sample": [],
+  "reconciliation": [
+    {
+      "fiscal_year": 2002,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 71931570900.0,
+      "parsed_sum_assets_php": 71494917500.0,
+      "diff_pct": -0.607
+    },
+    {
+      "fiscal_year": 2002,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 149888013300.0,
+      "parsed_sum_assets_php": 149888013400.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2002,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 73954634800.0,
+      "parsed_sum_assets_php": 74512725100.0,
+      "diff_pct": 0.7546
+    },
+    {
+      "fiscal_year": 2003,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 77766312800.0,
+      "parsed_sum_assets_php": 77511456500.0,
+      "diff_pct": -0.3277
+    },
+    {
+      "fiscal_year": 2003,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 167035302500.0,
+      "parsed_sum_assets_php": 167035301700.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2003,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 86222247000.0,
+      "parsed_sum_assets_php": 88489098500.0,
+      "diff_pct": 2.6291
+    },
+    {
+      "fiscal_year": 2004,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 78886752500.0,
+      "parsed_sum_assets_php": 78634494200.0,
+      "diff_pct": -0.3198
+    },
+    {
+      "fiscal_year": 2004,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 186375367000.0,
+      "parsed_sum_assets_php": 186375366400.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2004,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 86286403800.0,
+      "parsed_sum_assets_php": 85701036400.0,
+      "diff_pct": -0.6784
+    },
+    {
+      "fiscal_year": 2005,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 87907164800.0,
+      "parsed_sum_assets_php": 87724441300.0,
+      "diff_pct": -0.2079
+    },
+    {
+      "fiscal_year": 2005,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 200682442000.0,
+      "parsed_sum_assets_php": 200682442100.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2005,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 101392171800.0,
+      "parsed_sum_assets_php": 100750090200.0,
+      "diff_pct": -0.6333
+    },
+    {
+      "fiscal_year": 2006,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 99071845390.0,
+      "parsed_sum_assets_php": 98882513890.0,
+      "diff_pct": -0.1911
+    },
+    {
+      "fiscal_year": 2006,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 215691774710.0,
+      "parsed_sum_assets_php": 215691774720.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2006,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 112768760260.0,
+      "parsed_sum_assets_php": 116446051000.0,
+      "diff_pct": 3.2609
+    },
+    {
+      "fiscal_year": 2007,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 113053194870.0,
+      "parsed_sum_assets_php": 112687697620.0,
+      "diff_pct": -0.3233
+    },
+    {
+      "fiscal_year": 2007,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 249535849360.0,
+      "parsed_sum_assets_php": 249535849360.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2007,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 116525026820.0,
+      "parsed_sum_assets_php": 111558419340.0,
+      "diff_pct": -4.2623
+    }
+  ]
+}

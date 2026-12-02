@@ -1,0 +1,877 @@
+{
+  "total_lgu_rows": 29869,
+  "total_barangay_rows": 25710,
+  "total_summary_rows": 3848,
+  "unique_lgus": 1963,
+  "duplicate_collisions_count": 2,
+  "duplicate_collisions_sample": [
+    {
+      "fiscal_year": 2008,
+      "lgu_id": 1308,
+      "lgu_type": "municipality",
+      "province": "Lanao del Sur",
+      "canonical_name": "Lumba Bayabao",
+      "raw_lgu_name": "Lumba Bayabao",
+      "region": "BARMM",
+      "page": 117,
+      "error": "UNIQUE constraint failed: lgu_financial_profiles.fiscal_year, lgu_financial_profiles.lgu_id"
+    },
+    {
+      "fiscal_year": 2009,
+      "lgu_id": 1308,
+      "lgu_type": "municipality",
+      "province": "Lanao del Sur",
+      "canonical_name": "Lumba Bayabao",
+      "raw_lgu_name": "Lumba Bayabao",
+      "region": "BARMM",
+      "page": 101,
+      "error": "UNIQUE constraint failed: lgu_financial_profiles.fiscal_year, lgu_financial_profiles.lgu_id"
+    }
+  ],
+  "barangay_collisions_count": 1,
+  "barangay_collisions_sample": [
+    {
+      "fiscal_year": 2012,
+      "region": "R10",
+      "province": "Misamis Oriental",
+      "raw_lgu_name": "Naawan",
+      "page": 684,
+      "error": "UNIQUE constraint failed: barangay_financial_profiles.fiscal_year, barangay_financial_profiles.reported_region_code, barangay_financial_profiles.province_name, barangay_financial_profiles.raw_lgu_name"
+    }
+  ],
+  "unparsed_lines_count": 724,
+  "unparsed_lines_sample": [
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "1 Bagamanoc 26,662,258.54 24,358,560.57 2,303,697.97",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "2 Baras 29,305,593.18 27,547,679.69 1,757,913.49",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "3 Bato 31,142,761.35 28,686,123.92 2,456,637.43",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "4 Caramoan 48,010,497.55 37,500,767.43 10,509,730.12",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "5 Gigmoto 31,790,997.37 22,918,219.94 8,872,777.43",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "6 Pandan - 32,406,594.20 31,509,096.82 897,497.38 -",
+      "tokens": 5,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "7 Panganiban 25,863,428.77 25,770,846.79 92,581.98",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "8 San Andres 50,153,382.07 46,168,372.87 3,985,009.20",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "9 San Miguel 31,173,714.21 29,375,273.08 1,798,441.13",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "10 Viga 38,619,264.59 34,781,944.62 3,837,319.97",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 97,
+      "line": "11 Virac 93,824,759.42 74,230,082.22 19,594,677.20",
+      "tokens": 3,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 110,
+      "line": "1 Baungon 2 Cabanglasan 3 Damulog No Data Submitted 4 Dangcagan 5 Don Carlos 6 Impasug-0n 7 Kadingilan 8 Kalilangan 9 Kibawe 10 Kitaokitao 11 Lantapan 12 Libona No Data Submitted 13 Manolo Fortich 14 Malitbog 15 Maramag 16 Pangantucan 17 Quezon 18 San Fernando 19 Sumilao 20 Talakag Sub-Total 0.00",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "page": 118,
+      "line": "18. Omar 11,409,373.62 414,915.90 10,994,457.72 32,443,794.49 22,449,336.77 9,994,457.72 2,875,277.24 2,875,277.24",
+      "tokens": 8,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2010,
+      "table_type": "barangay",
+      "page": 530,
+      "line": "Sub-Total - - - - - -",
+      "tokens": 6,
+      "expected": 7
+    },
+    {
+      "fiscal_year": 2010,
+      "table_type": "barangay",
+      "page": 547,
+      "line": "Iloilo City 78/180 261,162,081.31 9,697,723.53 251,464,357.78 126,686,010.54 89,670,701.07 37,015,309.47",
+      "tokens": 6,
+      "expected": 7
+    },
+    {
+      "fiscal_year": 2010,
+      "table_type": "barangay",
+      "page": 564,
+      "line": "12 Midsayap -",
+      "tokens": 1,
+      "expected": 7
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "province",
+      "page": 18,
+      "line": "The Notes to Financial Statements provide the basic accounting policies and explanatory or additional information of accounts presented in the FS including significant events subsequent to the cut off date of the FS but before the date of issuance of the auditor\u2019s opinion. The financial highlights and analysis shown in Part II precede the presentation of the over-all LGUs by region, province, city and municipality shows in summary their Assets, Liabilities, Equity, of top twenty (20) LGUs, by province, city and municipalities (by class of municipality) in the aforesaid categories are also presented in Part VI of the report. The Individual Summary Report (ISR) of Provinces and Cities only, a shorter version of the AAR, is presented in Volume III-B For 2011, based on the identified audit focus on Credit Financing, The AFR features the initial result of the data gathering of loans of LGUs. Based on the Individual Loan Profiles (ILP) submitted by auditors, a list of loans contracted by each LGU was prepared and compared with the figures reported in the FS. This is shown in Part IV as Schedule of Loans/Bonds Payable, by LGU, by Region. Findings and recommendations on the focus audit areas if any, gathered and tabulated from the LGU AARs are summarized in Part V of this report. However, all the detailed findings and recommendations by LGU and the individual AARs are transmitted to the respective LCEs and Sanggunians and can be viewed in the official website of COA (www.coa.gov.ph). The status of implementation of prior year\u2019s audit recommendations is summarized in a table to show those Implemented. Partially Implemented and Not Implemented. and Municipality. This represents 69% or 29,069 barangays of the total number of 42,026",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "province",
+      "page": 19,
+      "line": "barangays. A tabulation of the common audit findings and recommendations reported by the barangay auditors is also included in this section. METHOD OF CONSOLIDATION The consolidated Balance Sheet, Income Statement and Cash Flows and related non financial information in the 2011 AFR are based on the regional consolidated data submitted by COA Regional Offices taken from the individual AARs of auditors within their area of supervision. Line by line consolidation of accounts was made to produce the consolidated FS. The audit opinion is rendered on the individual AARs in compliance with Auditing Standards and not on the AFR as a whole. The total number of LGUs included in the 2011 consolidation is 1,682 consisting of 80",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "province",
+      "page": 19,
+      "line": "totality of audits findings per LGU or region wide. No additional audit procedures were undertaken",
+      "tokens": 0,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "city",
+      "page": 252,
+      "line": "-",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "city",
+      "page": 253,
+      "line": "-",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "city",
+      "page": 255,
+      "line": "-",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "city",
+      "page": 255,
+      "line": "- -",
+      "tokens": 2,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "city",
+      "page": 256,
+      "line": "-",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "municipality",
+      "page": 262,
+      "line": "-",
+      "tokens": 1,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2012,
+      "table_type": "municipality",
+      "page": 112,
+      "line": "16 Lumbaca Unayan 4,396,992.25 4,396,992.25 30,144,972.86 29,886,646.28 258,326.58 51,353.13 141,094.87 192,448.00",
+      "tokens": 8,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2012,
+      "table_type": "municipality",
+      "page": 112,
+      "line": "25 Masiu 49,353,410.21 49,353,410.21 45,043,539.34 45,441,234.73 (397,695.39) 338,753.34 (43,984.49) 294,768.85",
+      "tokens": 8,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2012,
+      "table_type": "municipality",
+      "page": 112,
+      "line": "38 Tugaya 23,339,636.28 23,339,636.28 47,110,376.00 47,065,708.00 44,668.00 30,131.48 (808.79) 29,322.69",
+      "tokens": 8,
+      "expected": 9
+    },
+    {
+      "fiscal_year": 2012,
+      "table_type": "barangay",
+      "page": 653,
+      "line": "1 Baay-Licuan 11 11 3,686,407.72 3,686,407.72 7,725,596.00 7,716,720.40 8,875.60",
+      "tokens": 7,
+      "expected": 8
+    },
+    {
+      "fiscal_year": 2012,
+      "table_type": "barangay",
+      "page": 653,
+      "line": "2 Bangued 31 30 4,061,971.55 4,061,971.55 33,244,262.65 32,990,538.43 253,724.22",
+      "tokens": 7,
+      "expected": 8
+    }
+  ],
+  "accounting_identity_checks": {
+    "submitted_rows": 29013,
+    "equity_failures_gt_2units": 34,
+    "surplus_failures_gt_2units": 17,
+    "cash_failures_gt_2units": 17
+  },
+  "grand_total_reconciliation": [
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 9429674799.65,
+      "parsed_sum_assets_php": 128333523031.33,
+      "diff_php": 118903848231.68,
+      "diff_pct": 1260.9539
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 1192834964.81,
+      "parsed_sum_assets_php": 128333523031.33,
+      "diff_php": 127140688066.52,
+      "diff_pct": 10658.699
+    },
+    {
+      "fiscal_year": 2008,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 124190862246.44,
+      "parsed_sum_assets_php": 128333523031.33,
+      "diff_php": 4142660784.89,
+      "diff_pct": 3.3357
+    },
+    {
+      "fiscal_year": 2009,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 148391989737.68,
+      "parsed_sum_assets_php": 148391989737.55,
+      "diff_php": -0.13,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2010,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 166179339321.09,
+      "parsed_sum_assets_php": 166179339321.08,
+      "diff_php": -0.01,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 371876847000.0,
+      "parsed_sum_assets_php": 371876847000.0,
+      "diff_php": 0.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 190852457000.0,
+      "parsed_sum_assets_php": 190852471000.0,
+      "diff_php": 14000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2011,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 192317570000.0,
+      "parsed_sum_assets_php": 192317570000.0,
+      "diff_php": 0.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2013,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 434811411000.0,
+      "parsed_sum_assets_php": 434811405000.0,
+      "diff_php": -6000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2013,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 214516061000.0,
+      "parsed_sum_assets_php": 214516076000.0,
+      "diff_php": 15000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2013,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 209746385000.0,
+      "parsed_sum_assets_php": 209746382000.0,
+      "diff_php": -3000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2014,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 475667300000.0,
+      "parsed_sum_assets_php": 475667304000.0,
+      "diff_php": 4000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2014,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 247057175000.0,
+      "parsed_sum_assets_php": 247057176000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2014,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 238913763000.0,
+      "parsed_sum_assets_php": 238913764000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2015,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 557927799000.0,
+      "parsed_sum_assets_php": 557927805000.0,
+      "diff_php": 6000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2015,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 287956297000.0,
+      "parsed_sum_assets_php": 287956309000.0,
+      "diff_php": 12000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2015,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 269786467000.0,
+      "parsed_sum_assets_php": 269786472000.0,
+      "diff_php": 5000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2016,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 643210759000.0,
+      "parsed_sum_assets_php": 643210760000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2016,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 364519770000.0,
+      "parsed_sum_assets_php": 364519743000.0,
+      "diff_php": -27000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2016,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 336168310000.0,
+      "parsed_sum_assets_php": 336168305000.0,
+      "diff_php": -5000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2017,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 866518781000.0,
+      "parsed_sum_assets_php": 866518782000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2017,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 445570238000.0,
+      "parsed_sum_assets_php": 445570231000.0,
+      "diff_php": -7000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2017,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 433815285000.0,
+      "parsed_sum_assets_php": 433815289000.0,
+      "diff_php": 4000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2018,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 1009529593000.0,
+      "parsed_sum_assets_php": 1009529594000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2018,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 544234984000.0,
+      "parsed_sum_assets_php": 544235010000.0,
+      "diff_php": 26000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2018,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 538564398000.0,
+      "parsed_sum_assets_php": 538564399000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2019,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 1154539579000.0,
+      "parsed_sum_assets_php": 1154539577000.0,
+      "diff_php": -2000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2019,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 609410131000.0,
+      "parsed_sum_assets_php": 609231564000.0,
+      "diff_php": -178567000.0,
+      "diff_pct": -0.0293
+    },
+    {
+      "fiscal_year": 2019,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 784396290000.0,
+      "parsed_sum_assets_php": 784396290000.0,
+      "diff_php": 0.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2020,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 1599462921000.0,
+      "parsed_sum_assets_php": 1599462920000.0,
+      "diff_php": -1000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2020,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 700613209000.0,
+      "parsed_sum_assets_php": 700613212000.0,
+      "diff_php": 3000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2020,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 882252356000.0,
+      "parsed_sum_assets_php": 882252353000.0,
+      "diff_php": -3000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2021,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 1701889041000.0,
+      "parsed_sum_assets_php": 1701889045000.0,
+      "diff_php": 4000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2021,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 800108848000.0,
+      "parsed_sum_assets_php": 800108830000.0,
+      "diff_php": -18000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2021,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 1112408111000.0,
+      "parsed_sum_assets_php": 1112408113000.0,
+      "diff_php": 2000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2022,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 1816601013000.0,
+      "parsed_sum_assets_php": 1816601011000.0,
+      "diff_php": -2000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2022,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 948039804000.0,
+      "parsed_sum_assets_php": 948039805000.0,
+      "diff_php": 1000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2022,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 1262351362000.0,
+      "parsed_sum_assets_php": 1262351361000.0,
+      "diff_php": -1000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2023,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 1969465931000.0,
+      "parsed_sum_assets_php": 1969465929000.0,
+      "diff_php": -2000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2023,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 1028846599000.0,
+      "parsed_sum_assets_php": 1028846589000.0,
+      "diff_php": -10000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2023,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 1207467871000.0,
+      "parsed_sum_assets_php": 1207467867000.0,
+      "diff_php": -4000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2024,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 2110740822000.0,
+      "parsed_sum_assets_php": 2110740819000.0,
+      "diff_php": -3000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2024,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 1141796530000.0,
+      "parsed_sum_assets_php": 1141796536000.0,
+      "diff_php": 6000.0,
+      "diff_pct": 0.0
+    },
+    {
+      "fiscal_year": 2024,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 1295611905000.0,
+      "parsed_sum_assets_php": 1295611902000.0,
+      "diff_php": -3000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2025,
+      "table_type": "city",
+      "coa_grand_total_assets_php": 2300056745000.0,
+      "parsed_sum_assets_php": 2300056744000.0,
+      "diff_php": -1000.0,
+      "diff_pct": -0.0
+    },
+    {
+      "fiscal_year": 2025,
+      "table_type": "municipality",
+      "coa_grand_total_assets_php": 1232460032000.0,
+      "parsed_sum_assets_php": 1231990502000.0,
+      "diff_php": -469530000.0,
+      "diff_pct": -0.0381
+    },
+    {
+      "fiscal_year": 2025,
+      "table_type": "province",
+      "coa_grand_total_assets_php": 1364913602000.0,
+      "parsed_sum_assets_php": 1364913599000.0,
+      "diff_php": -3000.0,
+      "diff_pct": -0.0
+    }
+  ],
+  "reports": [
+    {
+      "fiscal_year": 2008,
+      "file": "2008_Volume_III.pdf",
+      "total_pages": 376,
+      "profile_pages": 41,
+      "counts": {
+        "municipality": 1403
+      }
+    },
+    {
+      "fiscal_year": 2009,
+      "file": "2009_Volume_III.pdf",
+      "total_pages": 479,
+      "profile_pages": 32,
+      "counts": {
+        "municipality": 1465
+      }
+    },
+    {
+      "fiscal_year": 2010,
+      "file": "2010_Volume_III.pdf",
+      "total_pages": 583,
+      "profile_pages": 83,
+      "counts": {
+        "municipality": 1483,
+        "barangay": 1542
+      }
+    },
+    {
+      "fiscal_year": 2011,
+      "file": "2011_Volume_III-A.pdf",
+      "total_pages": 476,
+      "profile_pages": 88,
+      "counts": {
+        "province": 80,
+        "city": 139,
+        "municipality": 1496,
+        "barangay": 1591
+      }
+    },
+    {
+      "fiscal_year": 2012,
+      "file": "2012_Volume_III.pdf",
+      "total_pages": 699,
+      "profile_pages": 75,
+      "counts": {
+        "municipality": 1460,
+        "barangay": 1481
+      }
+    },
+    {
+      "fiscal_year": 2013,
+      "file": "2013_Volume_III.pdf",
+      "total_pages": 909,
+      "profile_pages": 112,
+      "counts": {
+        "province": 80,
+        "city": 146,
+        "municipality": 1490,
+        "barangay": 1633
+      }
+    },
+    {
+      "fiscal_year": 2014,
+      "file": "2014_Volume_I.pdf",
+      "total_pages": 286,
+      "profile_pages": 119,
+      "counts": {
+        "province": 80,
+        "city": 146,
+        "municipality": 1490,
+        "barangay": 1634
+      }
+    },
+    {
+      "fiscal_year": 2015,
+      "file": "2015_Volume_I.pdf",
+      "total_pages": 395,
+      "profile_pages": 121,
+      "counts": {
+        "province": 80,
+        "city": 146,
+        "municipality": 1489,
+        "barangay": 1627
+      }
+    },
+    {
+      "fiscal_year": 2016,
+      "file": "2016_Volume_I.pdf",
+      "total_pages": 347,
+      "profile_pages": 126,
+      "counts": {
+        "province": 81,
+        "city": 147,
+        "municipality": 1490,
+        "barangay": 1553
+      }
+    },
+    {
+      "fiscal_year": 2017,
+      "file": "2017_Volume_I.pdf",
+      "total_pages": 431,
+      "profile_pages": 120,
+      "counts": {
+        "province": 81,
+        "city": 147,
+        "municipality": 1489,
+        "barangay": 1617
+      }
+    },
+    {
+      "fiscal_year": 2018,
+      "file": "2018_Volume_I.pdf",
+      "total_pages": 454,
+      "profile_pages": 115,
+      "counts": {
+        "province": 81,
+        "city": 147,
+        "municipality": 1490,
+        "barangay": 1634
+      }
+    },
+    {
+      "fiscal_year": 2019,
+      "file": "2019_Volume_I.pdf",
+      "total_pages": 407,
+      "profile_pages": 108,
+      "counts": {
+        "province": 82,
+        "city": 149,
+        "municipality": 1486,
+        "barangay": 1634
+      }
+    },
+    {
+      "fiscal_year": 2020,
+      "file": "2020_Volume_I.pdf",
+      "total_pages": 374,
+      "profile_pages": 94,
+      "counts": {
+        "province": 82,
+        "city": 149,
+        "municipality": 1488,
+        "barangay": 1631
+      }
+    },
+    {
+      "fiscal_year": 2021,
+      "file": "2021_Volume_I.pdf",
+      "total_pages": 216,
+      "profile_pages": 94,
+      "counts": {
+        "province": 83,
+        "city": 149,
+        "municipality": 1488,
+        "barangay": 1636
+      }
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "2022_Volume_I.pdf",
+      "total_pages": 259,
+      "profile_pages": 133,
+      "counts": {
+        "province": 83,
+        "city": 150,
+        "municipality": 1487,
+        "barangay": 1595
+      }
+    },
+    {
+      "fiscal_year": 2023,
+      "file": "2023_Volume_I.pdf",
+      "total_pages": 287,
+      "profile_pages": 111,
+      "counts": {
+        "province": 83,
+        "city": 152,
+        "municipality": 1485,
+        "barangay": 1625
+      }
+    },
+    {
+      "fiscal_year": 2024,
+      "file": "2024_Volume_I.pdf",
+      "total_pages": 526,
+      "profile_pages": 116,
+      "counts": {
+        "province": 83,
+        "city": 152,
+        "municipality": 1485,
+        "barangay": 1641
+      }
+    },
+    {
+      "fiscal_year": 2025,
+      "file": "2025_Volume_I.pdf",
+      "total_pages": 519,
+      "profile_pages": 113,
+      "counts": {
+        "province": 83,
+        "city": 152,
+        "municipality": 1492,
+        "barangay": 1636
+      }
+    }
+  ]
+}
