@@ -6,7 +6,12 @@ export type AppRoute =
   | { view: 'region'; code: string }
   | { view: 'year'; year: number }
   | { view: 'opinions' }
-  | { view: 'methodology' };
+  | { view: 'methodology' }
+  | { view: 'about' }
+  | { view: 'nga-overview' }
+  | { view: 'nga-departments' }
+  | { view: 'nga-department'; slug: string; year?: number }
+  | { view: 'nga-year'; year: number };
 
 const SAFE_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,100}$/;
 const SAFE_REGION_RE = /^(?:NCR|CAR|NIR|BARMM|R0[1-9]|R1[0-3]|R04A|R04B)$/;
@@ -15,13 +20,14 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
   const yrParam = params.get('fy');
-  const parsedYr = yrParam && /^(200[2-9]|201\d|202[0-5])$/.test(yrParam) ? Number(yrParam) : undefined;
+  const parsedYr = yrParam && /^(199[7-9]|200\d|201\d|202[0-5])$/.test(yrParam) ? Number(yrParam) : undefined;
 
   if (clean === '/') return { view: 'overview' };
   if (clean === '/lgus' || clean === '/directory') return { view: 'directory' };
   if (clean === '/regions') return { view: 'regions' };
   if (clean === '/opinions') return { view: 'opinions' };
   if (clean === '/methodology') return { view: 'methodology' };
+  if (clean === '/about') return { view: 'about' };
 
   const lguMatch = clean.match(/^\/lgu\/([^/]+)$/);
   if (lguMatch && SAFE_SLUG_RE.test(lguMatch[1])) {
@@ -42,6 +48,31 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
     if (y >= 2002 && y <= 2025) {
       return { view: 'year', year: y };
     }
+  }
+
+  if (clean === '/nga') {
+    return { view: 'nga-overview' };
+  }
+  if (clean === '/nga/departments') {
+    return { view: 'nga-departments' };
+  }
+  const ngaDeptMatch = clean.match(/^\/nga\/departments?\/([^/]+)$/);
+  if (ngaDeptMatch) {
+    const slug = ngaDeptMatch[1].toLowerCase();
+    if (SAFE_SLUG_RE.test(slug)) {
+      return { view: 'nga-department', slug, year: parsedYr };
+    }
+  }
+  if (clean === '/nga/year') {
+    return { view: 'nga-year', year: 2025 };
+  }
+  const ngaYrMatch = clean.match(/^\/nga\/year\/(\d{4})$/);
+  if (ngaYrMatch) {
+    const y = Number(ngaYrMatch[1]);
+    if (y >= 1997 && y <= 2025) {
+      return { view: 'nga-year', year: y };
+    }
+    return { view: 'nga-year', year: 2025 };
   }
 
   return { view: 'overview' };
@@ -65,35 +96,60 @@ export function routeToPath(route: AppRoute): string {
       return '/opinions';
     case 'methodology':
       return '/methodology';
+    case 'about':
+      return '/about';
+    case 'nga-overview':
+      return '/nga';
+    case 'nga-departments':
+      return '/nga/departments';
+    case 'nga-department':
+      return route.year ? `/nga/departments/${route.slug}?fy=${route.year}` : `/nga/departments/${route.slug}`;
+    case 'nga-year':
+      return `/nga/year/${route.year}`;
   }
 }
 
-export function updateDocumentMeta(route: AppRoute, lguTitle?: string): void {
+export function updateDocumentMeta(route: AppRoute, lguTitle?: string, deptTitle?: string): void {
   if (typeof document === 'undefined') return;
-  let title = 'BetterGov.ph · COA LGU Financial Statements Explorer (2002–2025)';
+  let title = 'audits.bettergov.ph · Philippine Public Audits Explorer (National & Local)';
   switch (route.view) {
     case 'lgu':
       title = lguTitle
-        ? `${lguTitle} Financial Statements (2002–2025) · BetterGov.ph`
-        : 'Locality Financial Statements · BetterGov.ph';
+        ? `${lguTitle} Financial Statements (2002–2025) · audits.bettergov.ph`
+        : 'Locality Financial Statements · audits.bettergov.ph';
       break;
     case 'directory':
-      title = 'LGU Financial Directory · BetterGov.ph';
+      title = 'LGU Financial Directory · audits.bettergov.ph';
       break;
     case 'regions':
-      title = '18 Philippine Regions (2002–2025) · BetterGov.ph';
+      title = '18 Philippine Regions (2002–2025) · audits.bettergov.ph';
       break;
     case 'region':
-      title = `${route.code} Regional LGU Financials · BetterGov.ph`;
+      title = `${route.code} Regional LGU Financials · audits.bettergov.ph`;
       break;
     case 'year':
-      title = `CY ${route.year} LGU Financial Statements · BetterGov.ph`;
+      title = `CY ${route.year} LGU Financial Statements · audits.bettergov.ph`;
       break;
     case 'opinions':
-      title = 'COA Audit Opinions (2008–2025) · BetterGov.ph';
+      title = 'COA LGU Audit Opinions (2008–2025) · audits.bettergov.ph';
       break;
     case 'methodology':
-      title = 'Methodology & Accounting Standards · BetterGov.ph';
+      title = 'Methodology & Accounting Standards · audits.bettergov.ph';
+      break;
+    case 'about':
+      title = 'About · audits.bettergov.ph';
+      break;
+    case 'nga-overview':
+      title = 'National Government Agencies Overview (1997–2025) · audits.bettergov.ph';
+      break;
+    case 'nga-departments':
+      title = 'National Government Departments Directory (2001–2025) · audits.bettergov.ph';
+      break;
+    case 'nga-department':
+      title = `${deptTitle ?? route.slug.toUpperCase()} · National Government Audits · audits.bettergov.ph`;
+      break;
+    case 'nga-year':
+      title = `CY ${route.year} National Government Agencies (NGA) Audit Report · audits.bettergov.ph`;
       break;
   }
   document.title = title;

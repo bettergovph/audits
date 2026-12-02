@@ -4,6 +4,10 @@ import type {
   DirectoryEntry,
   LguDossier,
   LguType,
+  NgaDepartmentDossier,
+  NgaDepartmentIndexData,
+  NgaOverviewData,
+  NgaYearBundle,
   OverviewData,
   RegionBundle,
   RegionFindingsBundle,
@@ -97,6 +101,10 @@ export function useLguData() {
   const regionCache = useRef<Map<string, RegionBundle>>(new Map());
   const findingsCache = useRef<Map<string, RegionFindingsBundle>>(new Map());
   const yearCache = useRef<Map<number, YearBundle>>(new Map());
+  const ngaOverviewCache = useRef<NgaOverviewData | null>(null);
+  const ngaDepartmentsCache = useRef<NgaDepartmentIndexData | null>(null);
+  const ngaDeptDossierCache = useRef<Map<string, NgaDepartmentDossier>>(new Map());
+  const ngaYearCache = useRef<Map<number, NgaYearBundle>>(new Map());
   const slugIndexRef = useRef<Map<string, DirectoryEntry>>(new Map());
 
   useEffect(() => {
@@ -206,6 +214,45 @@ export function useLguData() {
     return bundle;
   }, []);
 
+  const loadNgaOverview = useCallback(async (): Promise<NgaOverviewData | null> => {
+    if (ngaOverviewCache.current) return ngaOverviewCache.current;
+    const res = await fetch('/data/nga/overview.json');
+    if (!res.ok) return null;
+    const data: NgaOverviewData = await res.json();
+    ngaOverviewCache.current = data;
+    return data;
+  }, []);
+
+  const loadNgaDepartments = useCallback(async (): Promise<NgaDepartmentIndexData | null> => {
+    if (ngaDepartmentsCache.current) return ngaDepartmentsCache.current;
+    const res = await fetch('/data/nga/departments.json');
+    if (!res.ok) return null;
+    const data: NgaDepartmentIndexData = await res.json();
+    ngaDepartmentsCache.current = data;
+    return data;
+  }, []);
+
+  const loadNgaDepartmentDossier = useCallback(async (slug: string): Promise<NgaDepartmentDossier | null> => {
+    const clean = slug.toLowerCase();
+    const cached = ngaDeptDossierCache.current.get(clean);
+    if (cached) return cached;
+    const res = await fetch(`/data/nga/departments/${encodeURIComponent(clean)}.json`);
+    if (!res.ok) return null;
+    const data: NgaDepartmentDossier = await res.json();
+    ngaDeptDossierCache.current.set(clean, data);
+    return data;
+  }, []);
+
+  const loadNgaYear = useCallback(async (year: number): Promise<NgaYearBundle | null> => {
+    const cached = ngaYearCache.current.get(year);
+    if (cached) return cached;
+    const res = await fetch(`/data/nga/years/${year}.json`);
+    if (!res.ok) return null;
+    const bundle: NgaYearBundle = await res.json();
+    ngaYearCache.current.set(year, bundle);
+    return bundle;
+  }, []);
+
   return {
     overview,
     directory,
@@ -214,5 +261,9 @@ export function useLguData() {
     loadRegion,
     loadLguDossier,
     loadYear,
+    loadNgaOverview,
+    loadNgaDepartments,
+    loadNgaDepartmentDossier,
+    loadNgaYear,
   };
 }

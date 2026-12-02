@@ -1,9 +1,36 @@
 export function MethodologyTab() {
   return (
     <div>
+      <div className="card" style={{ marginBottom: 22 }}>
+        <div className="card-header">
+          <h2 className="card-title">National Government Agencies (NGA) Reconstruction &amp; Verification (CY 1997–2025)</h2>
+        </div>
+        <div className="card-body" style={{ maxWidth: 920, lineHeight: 1.7, color: 'var(--ed-ink-2)' }}>
+          <p>
+            Across <strong>29 fiscal years</strong> (53 PDF volumes from the Commission on Audit), the NGA pipeline reconstructs
+            department-level financial statements, agency budget execution, balance sheet schedules, and audit findings,
+            normalizing all monetary amounts to exact <strong>Philippine Pesos (₱)</strong>.
+          </p>
+
+          <h3>1. Four Reporting Regimes (Pre-NGAS → NGAS → PPSAS → IPSAS)</h3>
+          <ul>
+            <li><strong>CY 1997–2001 (Pre-NGAS)</strong>: 1997–2000 national headline balance sheets and operations extracted from <em>Report Highlights</em>; 2001 parsed from <em>Condensed Balance Sheet By Department</em> and <em>Statement of Operations By Department</em> (scaled from million pesos).</li>
+            <li><strong>CY 2002–2013 (NGAS)</strong>: Parsed from <code>Volume I-B</code> using right-aligned column coordinate detection. For 2002–2008 where COA split statements into <em>National Government Books</em> and <em>Regular Agency Books</em>, both books are summed per department; for 2009–2013 combined department statements are extracted alongside cash flow statements.</li>
+            <li><strong>CY 2014–2019 (PPSAS)</strong>: Consolidated Statements of Financial Position, Financial Performance, Cash Flows, SCBAA (<code>Volume II</code>), plus Consolidated SAAODB, Schedule 4 (Overdrafts), Schedule 21 (Commitment Fees), and Part VIII Agency Schedules starting 2016.</li>
+            <li><strong>CY 2020–2025 (IPSAS)</strong>: Full Volume II extraction plus Volume I Part VI Audit Opinions (<em>Unqualified</em> normalized with <em>Unmodified</em>), Part VII Structured Audit Observations, Part VIII Prior-Year Recommendation Scorecards, and Annex A Agency Directory.</li>
+          </ul>
+
+          <h3>2. Automated Cross-Foot Verification &amp; Known Caveats</h3>
+          <ul>
+            <li><strong>100% Modern Reconciliation (CY 2014–2025)</strong>: Summed department Total Assets reconcile to <strong>0.000%</strong> variance against published PDF Grand Totals across all 12 PPSAS/IPSAS years; SAAODB Allotments reconcile to <strong>0.000%</strong> (≤ 0.156% in 2017) across 2016–2025.</li>
+            <li><strong>Historical Format Caveats</strong>: In <code>CY 2011</code>, the Department of Finance Balance Sheet summary column was missed (<code>-64.4%</code> variance vs. Grand Total); in <code>2005/2007/2008</code>, combined NG+RA department totals appear higher than NG-Books-only Grand Total rows; in <code>2002–2004</code>, granular line items are preserved while top-level summary asset totals were not matched into summary cards.</li>
+          </ul>
+        </div>
+      </div>
+
       <div className="card">
         <div className="card-header">
-          <h2 className="card-title">How COA LGU Financial Statements Were Reconstructed &amp; Normalized (CY 2002–2025)</h2>
+          <h2 className="card-title">Local Government Units (LGU) Reconstruction &amp; Normalization (CY 2002–2025)</h2>
         </div>
         <div className="card-body" style={{ maxWidth: 920, lineHeight: 1.7, color: 'var(--ed-ink-2)' }}>
           <p>

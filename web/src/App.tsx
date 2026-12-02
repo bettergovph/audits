@@ -5,6 +5,8 @@ import {
   Building2,
   Calendar,
   Code2,
+  Info,
+  Landmark,
   MapPin,
   Menu,
   Search,
@@ -27,18 +29,30 @@ import { RegionsTab } from './components/RegionsTab';
 import { YearView } from './components/YearView';
 import { OpinionsTab } from './components/OpinionsTab';
 import { MethodologyTab } from './components/MethodologyTab';
+import { AboutTab } from './components/AboutTab';
+import { NgaOverviewPage } from './components/NgaOverviewPage';
+import { NgaDepartmentsPage } from './components/NgaDepartmentsPage';
+import { NgaDepartmentPage } from './components/NgaDepartmentPage';
+import { NgaYearPage } from './components/NgaYearPage';
 
 // TODO(security): Public read-only civic transparency explorer over published COA LGU
 // financial reports (CY 2002-2025); no authentication, session tokens, PII, or write endpoints.
 
-const NAV_TABS = [
+const LGU_SUBNAV_TABS = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'directory', label: 'LGU Directory', icon: Building2 },
   { id: 'regions', label: '18 Regions', icon: MapPin },
   { id: 'year', label: 'By Year', icon: Calendar },
   { id: 'opinions', label: 'Audit Opinions', icon: ShieldCheck },
-  { id: 'methodology', label: 'Methodology', icon: BookOpen },
 ] as const;
+
+const NGA_SUBNAV_TABS = [
+  { id: 'nga-overview', label: 'Overview', icon: BarChart3 },
+  { id: 'nga-departments', label: 'By Department', icon: Building2 },
+  { id: 'nga-year', label: 'By Year', icon: Calendar },
+] as const;
+
+const NGA_QUICK_YEARS = [2025, 2024, 2023, 2022, 2020, 2016, 2010, 2001];
 
 const POPULAR_LOCALITIES: { label: string; name: string; type: 'city' | 'province' }[] = [
   { label: 'Makati City', name: 'Makati', type: 'city' },
@@ -64,10 +78,29 @@ export default function App() {
         : { view: 'overview' as const };
     return init.view === 'year' ? init.year : 2025;
   });
+  const [activeNgaYear, setActiveNgaYear] = useState<number>(() => {
+    const init =
+      typeof window !== 'undefined'
+        ? parseRoute(window.location.pathname, window.location.search)
+        : { view: 'overview' as const };
+    return init.view === 'nga-year' ? init.year : 2025;
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  const { overview, directory, loadingBase, error, loadRegion, loadLguDossier, loadYear } = useLguData();
+  const {
+    overview,
+    directory,
+    loadingBase,
+    error,
+    loadRegion,
+    loadLguDossier,
+    loadYear,
+    loadNgaOverview,
+    loadNgaDepartments,
+    loadNgaDepartmentDossier,
+    loadNgaYear,
+  } = useLguData();
 
   const navigate = useCallback((next: AppRoute, replace = false) => {
     setMobileMenuOpen(false);
@@ -75,6 +108,8 @@ export default function App() {
     setRoute(next);
     if (next.view === 'year') {
       setActiveYear(next.year);
+    } else if (next.view === 'nga-year') {
+      setActiveNgaYear(next.year);
     }
     const targetPath = routeToPath(next);
     if (typeof window !== 'undefined' && `${window.location.pathname}${window.location.search}` !== targetPath) {
@@ -93,6 +128,8 @@ export default function App() {
       setRoute(parsed);
       if (parsed.view === 'year') {
         setActiveYear(parsed.year);
+      } else if (parsed.view === 'nga-year') {
+        setActiveNgaYear(parsed.year);
       }
     };
     window.addEventListener('popstate', onPop);
@@ -128,7 +165,11 @@ export default function App() {
   }, [route, directory]);
 
   useEffect(() => {
-    updateDocumentMeta(route, activeLguEntry?.name);
+    updateDocumentMeta(
+      route,
+      activeLguEntry?.name,
+      route.view === 'nga-department' ? route.slug.toUpperCase() : undefined
+    );
   }, [route, activeLguEntry]);
 
   const quickJumpPills = useMemo(() => {
@@ -161,14 +202,26 @@ export default function App() {
     [navigate]
   );
 
-  const activeTabId = useMemo(() => {
+  const isNgaScope =
+    route.view === 'nga-overview' ||
+    route.view === 'nga-departments' ||
+    route.view === 'nga-department' ||
+    route.view === 'nga-year';
+  const isLguScope = !isNgaScope && route.view !== 'methodology' && route.view !== 'about';
+
+  const activeLguSubTabId = useMemo(() => {
     if (route.view === 'region') return 'regions';
     if (route.view === 'lgu') return 'directory';
     return route.view;
   }, [route.view]);
 
-  const handleSelectTab = useCallback(
-    (tabId: (typeof NAV_TABS)[number]['id']) => {
+  const activeNgaSubTabId = useMemo(() => {
+    if (route.view === 'nga-department') return 'nga-departments';
+    return route.view;
+  }, [route.view]);
+
+  const handleSelectLguSubTab = useCallback(
+    (tabId: (typeof LGU_SUBNAV_TABS)[number]['id']) => {
       switch (tabId) {
         case 'overview':
           navigate({ view: 'overview' });
@@ -185,12 +238,22 @@ export default function App() {
         case 'opinions':
           navigate({ view: 'opinions' });
           break;
-        case 'methodology':
-          navigate({ view: 'methodology' });
-          break;
       }
     },
     [navigate, activeYear]
+  );
+
+  const handleSelectNgaSubTab = useCallback(
+    (tabId: (typeof NGA_SUBNAV_TABS)[number]['id']) => {
+      if (tabId === 'nga-overview') {
+        navigate({ view: 'nga-overview' });
+      } else if (tabId === 'nga-departments') {
+        navigate({ view: 'nga-departments' });
+      } else {
+        navigate({ view: 'nga-year', year: activeNgaYear });
+      }
+    },
+    [navigate, activeNgaYear]
   );
 
   return (
@@ -199,13 +262,21 @@ export default function App() {
       <div className="ed-beta-bar">
         <div className="ed-beta-inner">
           <div className="ed-beta-left">
-            <span className="ed-beta-flag">BetterGov.ph · Public Finance</span>
+            <span className="ed-beta-flag">audits.bettergov.ph</span>
             <span>
-              Commission on Audit (COA) Annual Financial Reports — Local Government Units (CY 2002–2025)
+              {isNgaScope
+                ? 'Commission on Audit (COA) Annual Financial Reports — National Government Agencies (CY 1997–2025)'
+                : route.view === 'methodology' || route.view === 'about'
+                ? 'Commission on Audit (COA) Open Public Finance Archive — National & Local Governments'
+                : 'Commission on Audit (COA) Annual Financial Reports — Local Government Units (CY 2002–2025)'}
             </span>
           </div>
           <span className="mono" style={{ fontSize: 11, opacity: 0.9 }}>
-            {overview ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years` : 'Loading archive...'}
+            {isNgaScope
+              ? '29 Fiscal Years · CY 1997–2025 Archive'
+              : overview
+              ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years`
+              : 'Loading archive...'}
           </span>
         </div>
       </div>
@@ -217,7 +288,7 @@ export default function App() {
             <button
               type="button"
               className="brand-block"
-              onClick={() => navigate({ view: 'overview' })}
+              onClick={() => navigate(isNgaScope ? { view: 'nga-overview' } : { view: 'overview' })}
             >
               <img
                 src="/logos/bettergov-primary.png"
@@ -226,19 +297,30 @@ export default function App() {
               />
               <span className="brand-divider" />
               <span className="brand-tagline">
-                COA LGU Financial Statements
+                audits.bettergov.ph
                 <br />
-                24-Year Civic Explorer (2002–2025)
+                Philippine Public Audits (National &amp; Local)
               </span>
             </button>
 
             <div className="header-controls">
-              <LocalitySearch
-                directory={directory}
-                onSelect={(slug) => openLgu(slug)}
-                compact
-                placeholder="Jump to any City, Municipality, or Province..."
-              />
+              {isNgaScope ? (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => navigate({ view: 'nga-year', year: activeNgaYear })}
+                >
+                  <Calendar size={14} />
+                  Browse CY {activeNgaYear} Report
+                </button>
+              ) : (
+                <LocalitySearch
+                  directory={directory}
+                  onSelect={(slug) => openLgu(slug)}
+                  compact
+                  placeholder="Jump to any City, Municipality, or Province..."
+                />
+              )}
             </div>
 
             <div className="mobile-header-actions">
@@ -281,28 +363,105 @@ export default function App() {
             </div>
           )}
 
-          <nav className="nav-tabs" aria-label="Primary navigation">
-            {NAV_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTabId === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  className={`nav-tab ${isActive ? 'active' : ''}`}
-                  onClick={() => handleSelectTab(tab.id)}
-                >
-                  <Icon size={15} />
-                  {tab.label}
-                </button>
-              );
-            })}
-            <a className="nav-tab" href="/docs" style={{ textDecoration: 'none' }}>
+          {/* Primary Main Nav: National | LGU | Methodology | About */}
+          <nav className="nav-tabs" aria-label="Main navigation">
+            <button
+              type="button"
+              className={`nav-tab ${isNgaScope ? 'active' : ''}`}
+              onClick={() => navigate({ view: 'nga-overview' })}
+            >
+              <Landmark size={15} />
+              National
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${isLguScope ? 'active' : ''}`}
+              onClick={() => navigate({ view: 'overview' })}
+            >
+              <Building2 size={15} />
+              LGU
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${route.view === 'methodology' ? 'active' : ''}`}
+              onClick={() => navigate({ view: 'methodology' })}
+            >
+              <BookOpen size={15} />
+              Methodology
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${route.view === 'about' ? 'active' : ''}`}
+              onClick={() => navigate({ view: 'about' })}
+            >
+              <Info size={15} />
+              About
+            </button>
+            <a className="nav-tab" href="/docs" style={{ textDecoration: 'none', marginLeft: 'auto' }}>
               <Code2 size={15} />
               API &amp; MCP
             </a>
           </nav>
         </div>
+
+        {/* Contextual Subnav */}
+        {(isNgaScope || isLguScope) && (
+          <div className="subnav-bar">
+            <div className="subnav-inner">
+              <div className="subnav-tabs" role="navigation" aria-label={isNgaScope ? 'National sections' : 'LGU sections'}>
+                {isNgaScope
+                  ? NGA_SUBNAV_TABS.map((tab) => {
+                      const Icon = tab.icon;
+                      const isActive = activeNgaSubTabId === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          className={`subnav-tab ${isActive ? 'active' : ''}`}
+                          onClick={() => handleSelectNgaSubTab(tab.id)}
+                        >
+                          <Icon size={13} />
+                          {tab.label}
+                        </button>
+                      );
+                    })
+                  : LGU_SUBNAV_TABS.map((tab) => {
+                      const Icon = tab.icon;
+                      const isActive = activeLguSubTabId === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          className={`subnav-tab ${isActive ? 'active' : ''}`}
+                          onClick={() => handleSelectLguSubTab(tab.id)}
+                        >
+                          <Icon size={13} />
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+              </div>
+
+              {isNgaScope && (
+                <div className="subnav-quick" aria-label="Quick NGA years">
+                  <span className="mono" style={{ fontSize: 10, color: 'var(--ed-ink-3)', letterSpacing: '0.08em' }}>
+                    YEARS:
+                  </span>
+                  {NGA_QUICK_YEARS.map((y) => (
+                    <button
+                      key={y}
+                      type="button"
+                      className={`subnav-pill ${route.view === 'nga-year' && route.year === y ? 'active' : ''}`}
+                      onClick={() => navigate({ view: 'nga-year', year: y })}
+                    >
+                      {y}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {mobileMenuOpen && (
           <>
@@ -321,21 +480,56 @@ export default function App() {
                 />
               </div>
               <div className="mobile-nav-list">
-                {NAV_TABS.map((tab) => {
+                <div className="mobile-nav-group-label">National (NGA 1997–2025)</div>
+                {NGA_SUBNAV_TABS.map((tab) => {
                   const Icon = tab.icon;
-                  const isActive = activeTabId === tab.id;
+                  const isActive = activeNgaSubTabId === tab.id;
                   return (
                     <button
                       key={tab.id}
                       type="button"
                       className={`mobile-nav-item ${isActive ? 'active' : ''}`}
-                      onClick={() => handleSelectTab(tab.id)}
+                      onClick={() => handleSelectNgaSubTab(tab.id)}
                     >
                       <Icon size={17} />
                       <span>{tab.label}</span>
                     </button>
                   );
                 })}
+                <div className="mobile-nav-divider" />
+                <div className="mobile-nav-group-label">Local Government Units (LGU 2002–2025)</div>
+                {LGU_SUBNAV_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = isLguScope && activeLguSubTabId === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+                      onClick={() => handleSelectLguSubTab(tab.id)}
+                    >
+                      <Icon size={17} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+                <div className="mobile-nav-divider" />
+                <button
+                  type="button"
+                  className={`mobile-nav-item ${route.view === 'methodology' ? 'active' : ''}`}
+                  onClick={() => navigate({ view: 'methodology' })}
+                >
+                  <BookOpen size={17} />
+                  <span>Methodology</span>
+                </button>
+                <button
+                  type="button"
+                  className={`mobile-nav-item ${route.view === 'about' ? 'active' : ''}`}
+                  onClick={() => navigate({ view: 'about' })}
+                >
+                  <Info size={17} />
+                  <span>About</span>
+                </button>
                 <div className="mobile-nav-divider" />
                 <a className="mobile-nav-item" href="/docs">
                   <Code2 size={17} />
@@ -347,7 +541,7 @@ export default function App() {
                 </a>
               </div>
               <div className="mobile-nav-meta">
-                {overview ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years (2002–2025)` : 'Loading archive...'}
+                {overview ? `${fmtInt(overview.entityCount)} Localities · 29 NGA Years (1997–2025)` : 'Loading archive...'}
               </div>
             </nav>
           </>
@@ -399,78 +593,120 @@ export default function App() {
 
       {/* Main Content */}
       <main className="app-main">
-        {error && (
-          <div className="ed-scope-banner" style={{ borderLeftColor: 'var(--ed-red)' }}>
-            <strong>Error loading data:</strong> {error}
-          </div>
-        )}
-
-        {loadingBase || !overview ? (
-          <div className="card">
-            <div className="card-body">Loading 24-year COA LGU dataset...</div>
-          </div>
+        {route.view === 'nga-overview' ? (
+          <NgaOverviewPage
+            loadNgaOverview={loadNgaOverview}
+            loadNgaYear={loadNgaYear}
+            onOpenYear={(yr) => navigate({ view: 'nga-year', year: yr })}
+            onOpenDepartments={() => navigate({ view: 'nga-departments' })}
+            onOpenDepartment={(slug, yr) => navigate({ view: 'nga-department', slug, year: yr })}
+            onJumpMethodology={() => navigate({ view: 'methodology' })}
+          />
+        ) : route.view === 'nga-departments' ? (
+          <NgaDepartmentsPage
+            loadNgaDepartments={loadNgaDepartments}
+            onOpenDepartment={(slug, yr) => navigate({ view: 'nga-department', slug, year: yr })}
+          />
+        ) : route.view === 'nga-department' ? (
+          <NgaDepartmentPage
+            slug={route.slug}
+            initialYear={route.year}
+            loadNgaDepartments={loadNgaDepartments}
+            loadNgaDepartmentDossier={loadNgaDepartmentDossier}
+            onBack={() => navigate({ view: 'nga-departments' })}
+            onSelectDepartment={(slug, yr) => navigate({ view: 'nga-department', slug, year: yr })}
+            onOpenYear={(yr) => navigate({ view: 'nga-year', year: yr })}
+          />
+        ) : route.view === 'nga-year' ? (
+          <NgaYearPage
+            year={route.year}
+            loadNgaYear={loadNgaYear}
+            onSelectYear={(yr) => navigate({ view: 'nga-year', year: yr })}
+            onOpenDepartment={(slug, yr) => navigate({ view: 'nga-department', slug, year: yr })}
+            onSwitchToLgu={() => navigate({ view: 'overview' })}
+          />
+        ) : route.view === 'methodology' ? (
+          <MethodologyTab />
+        ) : route.view === 'about' ? (
+          <AboutTab
+            onOpenNational={() => navigate({ view: 'nga-overview' })}
+            onOpenLgu={() => navigate({ view: 'overview' })}
+            onOpenMethodology={() => navigate({ view: 'methodology' })}
+          />
         ) : (
           <>
-            {route.view === 'overview' && (
-              <OverviewTab
-                overview={overview}
-                onOpenLgu={(slug) => openLgu(slug)}
-                onOpenRegion={openRegion}
-                onOpenYear={openYear}
-                onJumpTab={(v) => navigate({ view: v })}
-              />
+            {error && (
+              <div className="ed-scope-banner" style={{ borderLeftColor: 'var(--ed-red)' }}>
+                <strong>Error loading data:</strong> {error}
+              </div>
             )}
 
-            {route.view === 'lgu' && (
-              <LocalityPage
-                slug={route.slug}
-                initialYear={route.year}
-                overview={overview}
-                directory={directory}
-                loadLguDossier={loadLguDossier}
-                onBack={() => navigate({ view: 'overview' })}
-                onOpenRegion={openRegion}
-              />
-            )}
+            {loadingBase || !overview ? (
+              <div className="card">
+                <div className="card-body">Loading 24-year COA LGU dataset...</div>
+              </div>
+            ) : (
+              <>
+                {route.view === 'overview' && (
+                  <OverviewTab
+                    overview={overview}
+                    onOpenLgu={(slug) => openLgu(slug)}
+                    onOpenRegion={openRegion}
+                    onOpenYear={openYear}
+                    onJumpTab={(v) => navigate({ view: v })}
+                  />
+                )}
 
-            {route.view === 'directory' && (
-              <DirectoryTab
-                directory={directory}
-                overview={overview}
-                onOpenLgu={(slug) => openLgu(slug)}
-              />
-            )}
+                {route.view === 'lgu' && (
+                  <LocalityPage
+                    slug={route.slug}
+                    initialYear={route.year}
+                    overview={overview}
+                    directory={directory}
+                    loadLguDossier={loadLguDossier}
+                    onBack={() => navigate({ view: 'overview' })}
+                    onOpenRegion={openRegion}
+                  />
+                )}
 
-            {(route.view === 'regions' || route.view === 'region') && (
-              <RegionsTab
-                overview={overview}
-                activeRegionCode={route.view === 'region' ? route.code : undefined}
-                loadRegion={loadRegion}
-                onSelectRegion={openRegion}
-                onBackToRegions={() => navigate({ view: 'regions' })}
-                onOpenLgu={(slug) => openLgu(slug)}
-              />
-            )}
+                {route.view === 'directory' && (
+                  <DirectoryTab
+                    directory={directory}
+                    overview={overview}
+                    onOpenLgu={(slug) => openLgu(slug)}
+                  />
+                )}
 
-            {route.view === 'year' && (
-              <YearView
-                year={route.year}
-                overview={overview}
-                loadYear={loadYear}
-                onSelectYear={openYear}
-                onOpenLgu={(slug, fy) => openLgu(slug, fy)}
-              />
-            )}
+                {(route.view === 'regions' || route.view === 'region') && (
+                  <RegionsTab
+                    overview={overview}
+                    activeRegionCode={route.view === 'region' ? route.code : undefined}
+                    loadRegion={loadRegion}
+                    onSelectRegion={openRegion}
+                    onBackToRegions={() => navigate({ view: 'regions' })}
+                    onOpenLgu={(slug) => openLgu(slug)}
+                  />
+                )}
 
-            {route.view === 'opinions' && (
-              <OpinionsTab
-                overview={overview}
-                directory={directory}
-                onOpenLgu={(slug) => openLgu(slug)}
-              />
-            )}
+                {route.view === 'year' && (
+                  <YearView
+                    year={route.year}
+                    overview={overview}
+                    loadYear={loadYear}
+                    onSelectYear={openYear}
+                    onOpenLgu={(slug, fy) => openLgu(slug, fy)}
+                  />
+                )}
 
-            {route.view === 'methodology' && <MethodologyTab />}
+                {route.view === 'opinions' && (
+                  <OpinionsTab
+                    overview={overview}
+                    directory={directory}
+                    onOpenLgu={(slug) => openLgu(slug)}
+                  />
+                )}
+              </>
+            )}
           </>
         )}
       </main>
@@ -482,25 +718,27 @@ export default function App() {
             <div>
               <img src="/logos/bettergov-inverse.png" alt="BetterGov.ph" className="ed-footer-logo" />
               <p className="ed-footer-desc">
-                Open civic public-finance explorer reconstructing 24 years of Commission on Audit (COA) Annual Financial Reports on Local Governments (CY 2002–2025), enriched with PSA PSGC Q2 2024 classifications and census populations.
+                Open civic public-finance explorer reconstructing Commission on Audit (COA) Annual Financial Reports for National Government Agencies (CY 1997–2025) and Local Governments (CY 2002–2025).
               </p>
             </div>
             <div>
               <div className="eyebrow" style={{ color: 'rgba(255,255,255,0.65)', marginBottom: 10 }}>
                 Explore
               </div>
-              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'overview' })}>National Overview</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'nga-overview' })}>National (NGA) Overview</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'nga-departments' })}>National Departments Directory</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'nga-year', year: activeNgaYear })}>National By Year (CY {activeNgaYear})</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'overview' })}>Local (LGU) Overview</button>
               <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'directory' })}>LGU Directory</button>
               <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'regions' })}>18 Philippine Regions</button>
-              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'opinions' })}>Audit Opinions</button>
             </div>
             <div>
               <div className="eyebrow" style={{ color: 'rgba(255,255,255,0.65)', marginBottom: 10 }}>
-                Data Sources
+                Documentation &amp; Data
               </div>
-              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>COA LGU AFR (2002–2025)</button>
-              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>PSA PSGC Q2 2024 &amp; Census</button>
-              <button type="button" className="ed-footer-link" onClick={() => openYear(2025)}>Latest Report: CY 2025</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>Methodology &amp; Standards</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'about' })}>About audits.bettergov.ph</button>
+              <button type="button" className="ed-footer-link" onClick={() => openYear(2025)}>Latest LGU Report: CY 2025</button>
               <a className="ed-footer-link" href="/docs">REST API &amp; MCP Server (/docs)</a>
               <a className="ed-footer-link" href="/api/v1/openapi.json">OpenAPI 3.1 Spec</a>
             </div>

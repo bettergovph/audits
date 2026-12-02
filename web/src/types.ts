@@ -299,3 +299,408 @@ export interface YearBundle {
   lgus: YearLguRow[];
   barangays: YearBarangayRow[];
 }
+
+export interface NgaFsLine {
+  section: string;
+  lineItem: string;
+  isTotal: boolean;
+  amount: number | null;
+  page: number;
+}
+
+export interface NgaDepartmentRow {
+  id: number;
+  name: string;
+  code: string;
+  category: string;
+  agencyCount: number;
+  assets: number | null;
+  currentAssets: number | null;
+  nonCurrentAssets: number | null;
+  liabilities: number | null;
+  currentLiabilities: number | null;
+  nonCurrentLiabilities: number | null;
+  netAssets: number | null;
+  revenue: number | null;
+  expenses: number | null;
+  surplusCurrentOps: number | null;
+  netSubsidy: number | null;
+  surplusDeficit: number | null;
+  cashOperating: number | null;
+  cashInvesting: number | null;
+  cashFinancing: number | null;
+  cashEnding: number | null;
+  appropriations: number | null;
+  allotments: number | null;
+  obligations: number | null;
+  disbursements: number | null;
+  unobligated: number | null;
+  unpaid: number | null;
+  obligationRatePct: number | null;
+  disbursementRatePct: number | null;
+  ppe: number | null;
+  disallowances: number | null;
+  advances: number | null;
+  opinions: Record<'Unmodified' | 'Qualified' | 'Adverse' | 'Disclaimer', number>;
+  statements: {
+    sfp: NgaFsLine[];
+    sfperf: NgaFsLine[];
+    scf: NgaFsLine[];
+  };
+}
+
+export interface NgaAgencyRow {
+  id: number;
+  deptId: number;
+  deptName: string;
+  deptCode: string;
+  name: string;
+  acronym: string | null;
+  agencyType: string;
+  address: string | null;
+  appropriations: number | null;
+  allotments: number | null;
+  obligations: number | null;
+  disbursements: number | null;
+  unobligated: number | null;
+  unpaid: number | null;
+  obligationRatePct: number | null;
+  disbursementRatePct: number | null;
+  cash: number | null;
+  receivables: number | null;
+  disallowances: number | null;
+  advances: number | null;
+  ppe: number | null;
+  finLiabilities: number | null;
+  trustLiabilities: number | null;
+  revenue: number | null;
+  expenses: number | null;
+  opinion: AuditOpinion | null;
+  opinionScope: string | null;
+  modifiedReasonsCount: number;
+  modifiedReasons: string | null;
+  priorRecsTotal: number | null;
+  priorRecsImpl: number | null;
+  priorRecsNotImpl: number | null;
+  priorRecsReiterated: number | null;
+  priorRecsRestated: number | null;
+  priorRecsNotReiterated: number | null;
+  priorRecsImplRatePct: number | null;
+  findingsCount: number;
+  findingsAmount: number;
+}
+
+export interface NgaOpinionRow {
+  id: number;
+  scope: 'ncr_cluster' | 'regional_suc' | 'regional_saa';
+  clusterOrRegion: string;
+  agencyName: string;
+  acronym: string | null;
+  agencyId: number | null;
+  deptCode: string | null;
+  opinion: 'Unmodified' | 'Qualified' | 'Adverse' | 'Disclaimer';
+  reasonsCount: number;
+  reasonsText: string | null;
+  sourcePage: number;
+}
+
+export interface NgaFindingRow {
+  id: number;
+  scope: 'ncr_nga' | 'common_financial' | 'regional_suc' | 'regional_saa';
+  categoryNo: string | null;
+  categoryTitle: string;
+  agencyName: string | null;
+  agencyId: number | null;
+  deptCode: string | null;
+  projectOrFund: string | null;
+  observation: string;
+  recommendation: string | null;
+  agencyCount: number | null;
+  amount: number | null;
+  secondaryAmount: number | null;
+  sourcePage: number;
+}
+
+export interface NgaFindingCategory {
+  scope: string;
+  categoryNo: string | null;
+  categoryTitle: string;
+  count: number;
+  totalAmount: number;
+}
+
+export interface NgaPriorYearRecRow {
+  id: number;
+  scope: 'ncr_cluster' | 'regional_suc' | 'regional_saa';
+  clusterOrRegion: string;
+  agencyName: string;
+  agencyId: number | null;
+  deptCode: string | null;
+  total: number;
+  implemented: number;
+  notImplemented: number;
+  reiterated: number | null;
+  restated: number | null;
+  notReiterated: number | null;
+  implRatePct: number | null;
+  remarks: string | null;
+  sourcePage: number;
+}
+
+export interface NgaDisallowanceRow {
+  agencyId: number;
+  agencyName: string;
+  deptName: string;
+  deptCode: string;
+  amount: number;
+  advances: number | null;
+  opinion: AuditOpinion | null;
+}
+
+export interface NgaOverdraftRow {
+  id: number;
+  deptName: string;
+  agencyName: string;
+  agencyId: number | null;
+  actCode: string | null;
+  ps: number | null;
+  mooe: number | null;
+  finex: number | null;
+  co: number | null;
+  total: number | null;
+  sourcePage: number;
+}
+
+export interface NgaCommitmentFeeRow {
+  id: number;
+  section: string | null;
+  creditor: string | null;
+  availingAgency: string;
+  agencyId: number | null;
+  project: string | null;
+  loanAccount: string | null;
+  amount: number | null;
+  sourcePage: number;
+}
+
+export interface NgaYearBundle {
+  meta: {
+    year: number;
+    availableYears: number[];
+    accountingStandard: string;
+    sources: Array<{
+      volume: string;
+      filename: string;
+      pages: number;
+      sha256: string;
+      standard: string;
+    }>;
+    reconciliation: {
+      deptFsAssetsDiffPct: number | null;
+      saaodbAllotmentsDiffPct: number | null;
+      schedulesMaxDiffPct: number | null;
+      ncrPriorRecsMatched: string | null;
+      appropriationsSpfNote: string | null;
+    };
+  };
+  kpis: {
+    departmentCount: number;
+    agencyCount: number;
+    assets: number;
+    liabilities: number;
+    netAssets: number;
+    revenue: number;
+    expenses: number;
+    surplusDeficit: number;
+    cashEnding: number;
+    appropriations: number;
+    allotments: number;
+    obligations: number;
+    disbursements: number;
+    unobligated: number;
+    unpaid: number;
+    obligationRatePct: number;
+    disbursementRatePct: number;
+    cashTotal: number;
+    receivablesTotal: number;
+    disallowancesTotal: number;
+    disallowancesCount: number;
+    advancesTotal: number;
+    ppeTotal: number;
+    finLiabilitiesTotal: number;
+    trustLiabilitiesTotal: number;
+    overdraftTotal: number;
+    commitmentFeesTotal: number;
+    opinionsTotal: number;
+    opinionsCounts: Record<'Unmodified' | 'Qualified' | 'Adverse' | 'Disclaimer', number>;
+    opinionsByScope: Record<string, Record<string, number>>;
+    findingsTotal: number;
+    findingsNcrAmount: number;
+    findingsCommonFinAmount: number;
+    priorRecsNcrTotal: number;
+    priorRecsNcrImpl: number;
+    priorRecsNcrImplRatePct: number;
+    priorRecsTotalRows: number;
+  };
+  departments: NgaDepartmentRow[];
+  agencies: NgaAgencyRow[];
+  opinions: NgaOpinionRow[];
+  findings: NgaFindingRow[];
+  findingsCategories: NgaFindingCategory[];
+  priorYearRecs: NgaPriorYearRecRow[];
+  compliance: {
+    disallowances: NgaDisallowanceRow[];
+    overdrafts: NgaOverdraftRow[];
+    commitmentFees: NgaCommitmentFeeRow[];
+  };
+}
+
+export interface NgaOverviewYearRow {
+  year: number;
+  accountingStandard: string;
+  departmentCount: number;
+  agencyCount: number;
+  assets: number;
+  liabilities: number;
+  netAssets: number;
+  revenue: number;
+  expenses: number;
+  surplusDeficit: number;
+  allotments: number;
+  obligations: number;
+  disbursements: number;
+  opinionsTotal: number;
+  opinionsUnmodified: number;
+  opinionsQualified: number;
+  opinionsAdverse: number;
+  opinionsDisclaimer: number;
+  findingsTotal: number;
+  priorRecsTotal: number;
+  deptFsAssetsDiffPct: number | null;
+  saaodbAllotmentsDiffPct: number | null;
+}
+
+export interface NgaOverviewData {
+  generatedAt: string;
+  availableYears: number[];
+  years: NgaOverviewYearRow[];
+}
+
+export interface NgaDepartmentIndexEntry {
+  id: number;
+  slug: string;
+  code: string;
+  name: string;
+  category: string;
+  isActive: boolean;
+  firstYear: number;
+  latestYear: number;
+  yearsCount: number;
+  agencyCount: number;
+  latestAssets: number | null;
+  latestLiabilities: number | null;
+  latestNetAssets: number | null;
+  latestRevenue: number | null;
+  latestExpenses: number | null;
+  latestSurplusDeficit: number | null;
+  latestAllotments: number | null;
+  latestObligations: number | null;
+  latestDisbursements: number | null;
+  latestObligationRatePct: number | null;
+  latestDisbursementRatePct: number | null;
+  latestDisallowances: number | null;
+  latestPpe: number | null;
+  latestOpinions: {
+    Unmodified: number;
+    Qualified: number;
+    Adverse: number;
+    Disclaimer: number;
+  };
+  latestFindingsCount: number;
+  assetsCagr: number | null;
+}
+
+export interface NgaDepartmentIndexData {
+  generatedAt: string;
+  count: number;
+  activeCount: number;
+  departments: NgaDepartmentIndexEntry[];
+}
+
+export interface NgaDepartmentYearHistory {
+  year: number;
+  accountingStandard: string;
+  agencyCount: number;
+  assets: number | null;
+  currentAssets: number | null;
+  nonCurrentAssets: number | null;
+  liabilities: number | null;
+  currentLiabilities: number | null;
+  nonCurrentLiabilities: number | null;
+  netAssets: number | null;
+  revenue: number | null;
+  expenses: number | null;
+  surplusCurrentOps: number | null;
+  netSubsidy: number | null;
+  surplusDeficit: number | null;
+  cashOperating: number | null;
+  cashInvesting: number | null;
+  cashFinancing: number | null;
+  cashEnding: number | null;
+  appropriations: number | null;
+  allotments: number | null;
+  obligations: number | null;
+  disbursements: number | null;
+  unobligated: number | null;
+  unpaid: number | null;
+  obligationRatePct: number | null;
+  disbursementRatePct: number | null;
+  ppe: number | null;
+  disallowances: number | null;
+  advances: number | null;
+  opinions: {
+    Unmodified: number;
+    Qualified: number;
+    Adverse: number;
+    Disclaimer: number;
+  };
+  findingsCount: number;
+  findingsAmount: number;
+  priorRecsCount: number;
+}
+
+export interface NgaDepartmentDossier {
+  meta: {
+    id: number;
+    slug: string;
+    code: string;
+    name: string;
+    category: string;
+    isActive: boolean;
+    firstYear: number;
+    latestYear: number;
+    yearsCount: number;
+    availableYears: number[];
+    assetsCagr: number | null;
+  };
+  history: NgaDepartmentYearHistory[];
+  statementsByYear: Record<
+    string,
+    {
+      sfp: NgaFsLine[];
+      sfperf: NgaFsLine[];
+      scf: NgaFsLine[];
+    }
+  >;
+  agenciesByYear: Record<string, NgaAgencyRow[]>;
+  opinionsByYear: Record<string, NgaOpinionRow[]>;
+  findingsByYear: Record<string, NgaFindingRow[]>;
+  priorRecsByYear: Record<string, NgaPriorYearRecRow[]>;
+  complianceByYear: Record<
+    string,
+    {
+      overdrafts: NgaOverdraftRow[];
+      commitmentFees: NgaCommitmentFeeRow[];
+    }
+  >;
+}
