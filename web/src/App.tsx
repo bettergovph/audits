@@ -207,6 +207,14 @@ export default function App() {
     }).filter((x): x is { label: string; slug: string } => x !== null);
   }, [ngaDepartments]);
 
+  const ngaDeptCounts = useMemo(() => {
+    const activeCount = ngaDepartments.filter((d) => d.isActive).length;
+    return {
+      activeCount,
+      historicalCount: ngaDepartments.length - activeCount,
+    };
+  }, [ngaDepartments]);
+
   const openLgu = useCallback(
     (slug: string, fy?: number) => {
       navigate({ view: 'lgu', slug, year: fy });
@@ -654,6 +662,65 @@ export default function App() {
                 </div>
               )}
             </div>
+          </div>
+        </section>
+      )}
+
+      {route.view === 'nga-departments' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>
+                {ngaDepartments.length > 0
+                  ? `${ngaDeptCounts.activeCount} Active CY 2025 · ${ngaDeptCounts.historicalCount} Historical Entities (CY 2001–2025)`
+                  : 'CY 2001–2025 · National Government Departments'}
+              </span>
+            </div>
+            <h1 className="ed-masthead-title">
+              National Government Departments
+            </h1>
+            <p className="ed-masthead-lede">
+              Select any Executive, Legislative, Judicial, Constitutional Department, or State University aggregate to open
+              its dedicated multi-year financial statements, attached agencies, COA audit opinions, findings, and
+              prior-year recommendations.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {route.view === 'nga-year' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>CY {route.year} National Government Annual Financial Report</span>
+            </div>
+            <h1 className="ed-masthead-title">
+              National Government — CY {route.year} Financial Report
+            </h1>
+            <p className="ed-masthead-lede">
+              Consolidated financial statements, budget execution (SAAODB), attached agency schedules, audit opinions,
+              findings, and prior-year recommendations for CY {route.year}.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {route.view === 'year' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>CY {route.year} Local Government Annual Financial Report</span>
+            </div>
+            <h1 className="ed-masthead-title">
+              Local Government — CY {route.year} Financial Report
+            </h1>
+            <p className="ed-masthead-lede">
+              Consolidated balance sheets, statements of financial performance, barangay aggregates, and audit opinions
+              across Philippine Provinces, Cities, and Municipalities for CY {route.year}.
+            </p>
           </div>
         </section>
       )}

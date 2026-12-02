@@ -443,30 +443,8 @@ export function NgaYearPage({
 
   return (
     <div>
-      {/* Editorial NGA Year Masthead */}
-      <section className="ed-masthead nga-masthead">
-        <div className="ed-masthead-inner">
-          <div className="ed-masthead-meta">
-            <span>Republic of the Philippines · Commission on Audit · audits.bettergov.ph</span>
-            <span>
-              CY {meta.year} National Government AFR ·{' '}
-              {meta.sources.length >= 2
-                ? `${meta.sources.map((s) => `${s.volume.toUpperCase()} (${s.pages} pp.)`).join(' & ')}`
-                : `${meta.sources[0]?.pages ?? '—'} pp. (${meta.accountingStandard})`}
-            </span>
-          </div>
-          <h1 className="ed-masthead-title">
-            National Government Agencies — CY {meta.year} Audit &amp; Financial Report
-          </h1>
-          <p className="ed-masthead-lede">
-            Consolidated {meta.accountingStandard} Financial Statements across {kpis.departmentCount} Executive, Legislative, Judicial &amp; Constitutional Departments
-            {kpis.agencyCount > 0 ? `, plus ${fmtInt(kpis.agencyCount)} agency-level execution, schedule & audit records` : ''}.
-          </p>
-        </div>
-      </section>
-
       {/* Year Switcher + Reconciliation Proof Strip */}
-      <div className="ed-year-subbar" style={{ marginTop: 22 }}>
+      <div className="ed-year-subbar">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 10 }}>
           <div className="eyebrow">National Government Calendar Year ({meta.year})</div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

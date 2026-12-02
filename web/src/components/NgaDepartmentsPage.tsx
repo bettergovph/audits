@@ -152,24 +152,6 @@ export function NgaDepartmentsPage({ loadNgaDepartments, onOpenDepartment }: Pro
 
   return (
     <div>
-      {/* Editorial Masthead */}
-      <section className="ed-masthead nga-masthead" style={{ marginTop: 22 }}>
-        <div className="ed-masthead-inner">
-          <div className="ed-masthead-meta">
-            <span>National Government Agencies · By Department</span>
-            <span>{kpiStats.activeCount} Active CY 2025 · {kpiStats.historicalCount} Historical Entities (CY 2001–2025)</span>
-          </div>
-          <h1 className="ed-masthead-title">
-            National Government Departments Directory
-          </h1>
-          <p className="ed-masthead-lede">
-            Select any Executive, Legislative, Judicial, Constitutional Department, or State University aggregate to open
-            its dedicated multi-year dossier — complete with reconstructed Financial Statements, attached agencies, COA audit
-            opinions, findings, and prior-year recommendations.
-          </p>
-        </div>
-      </section>
-
       {/* KPI Strip */}
       <div className="kpi-grid">
         <div className="kpi-card">
