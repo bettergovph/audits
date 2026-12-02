@@ -261,25 +261,8 @@ export function NgaDepartmentPage({
 
   return (
     <div>
-      {/* Editorial Department Masthead */}
-      <section className="ed-masthead nga-masthead" style={{ marginTop: 22 }}>
-        <div className="ed-masthead-inner">
-          <div className="ed-masthead-meta">
-            <span>National Government Department Dossier · {meta.code} · {meta.category}</span>
-            <span>
-              {meta.yearsCount} Fiscal Years ({meta.firstYear}–{meta.latestYear}) · {activeYearRow.accountingStandard} (CY {selectedFy})
-            </span>
-          </div>
-          <h1 className="ed-masthead-title">{meta.name}</h1>
-          <p className="ed-masthead-lede">
-            Longitudinal balance sheets, income &amp; expenses, cash flows, SAAODB budget execution, attached agency
-            schedules, and COA audit oversight for <strong>{meta.name}</strong> ({meta.code}).
-          </p>
-        </div>
-      </section>
-
       {/* Year Selector Strip */}
-      <div className="ed-year-subbar" style={{ marginTop: 22 }}>
+      <div className="ed-year-subbar">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 10 }}>
           <div className="eyebrow">Selected Fiscal Year: CY {selectedFy}</div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

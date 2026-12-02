@@ -183,13 +183,22 @@ export default function App() {
     return directory.find((d) => d.slug === route.slug);
   }, [route, directory]);
 
+  const activeNgaDeptEntry = useMemo(() => {
+    if (route.view !== 'nga-department') return undefined;
+    return ngaDepartments.find((d) => d.slug === route.slug);
+  }, [route, ngaDepartments]);
+
   useEffect(() => {
     updateDocumentMeta(
       route,
       activeLguEntry?.name,
-      route.view === 'nga-department' ? route.slug.toUpperCase() : undefined
+      route.view === 'nga-department'
+        ? activeNgaDeptEntry
+          ? `${activeNgaDeptEntry.code} — ${activeNgaDeptEntry.name}`
+          : route.slug.toUpperCase()
+        : undefined
     );
-  }, [route, activeLguEntry]);
+  }, [route, activeLguEntry, activeNgaDeptEntry]);
 
   const quickJumpPills = useMemo(() => {
     if (!directory.length) return [];
@@ -720,6 +729,30 @@ export default function App() {
             <p className="ed-masthead-lede">
               Consolidated balance sheets, statements of financial performance, barangay aggregates, and audit opinions
               across Philippine Provinces, Cities, and Municipalities for CY {route.year}.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {route.view === 'nga-department' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>
+                {activeNgaDeptEntry
+                  ? `${activeNgaDeptEntry.code} · ${activeNgaDeptEntry.category} · ${activeNgaDeptEntry.yearsCount} Fiscal Years (${activeNgaDeptEntry.firstYear}–${activeNgaDeptEntry.latestYear})`
+                  : `National Government Department · ${route.slug.toUpperCase()}`}
+              </span>
+            </div>
+            <h1 className="ed-masthead-title">
+              {activeNgaDeptEntry?.name ?? route.slug.toUpperCase()}
+            </h1>
+            <p className="ed-masthead-lede">
+              Longitudinal balance sheets, income &amp; expenses, cash flows, SAAODB budget execution, attached agency
+              schedules, and COA audit oversight for{' '}
+              <strong>{activeNgaDeptEntry?.name ?? route.slug.toUpperCase()}</strong>
+              {activeNgaDeptEntry ? ` (${activeNgaDeptEntry.code})` : ''}.
             </p>
           </div>
         </section>
