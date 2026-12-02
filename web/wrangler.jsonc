@@ -1,11 +1,30 @@
 {
   "name": "lgu-financials",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/v1",
+      "/api/v1/*",
+      "/mcp",
+      "/mcp/",
+      "/docs",
+      "/docs/",
+      "/",
+      "/lgus",
+      "/lgus/*",
+      "/lgu/*",
+      "/regions",
+      "/regions/*",
+      "/year/*",
+      "/opinions",
+      "/methodology"
+    ]
   }
 }

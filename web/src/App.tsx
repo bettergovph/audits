@@ -4,6 +4,7 @@ import {
   BookOpen,
   Building2,
   Calendar,
+  Code2,
   MapPin,
   ShieldCheck,
 } from 'lucide-react';
@@ -222,6 +223,10 @@ export default function App() {
                 </button>
               );
             })}
+            <a className="nav-tab" href="/docs" style={{ textDecoration: 'none' }}>
+              <Code2 size={15} />
+              API &amp; MCP
+            </a>
           </nav>
         </div>
       </header>
@@ -373,6 +378,8 @@ export default function App() {
               <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>COA LGU AFR (2002–2025)</button>
               <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>PSA PSGC Q2 2024 &amp; Census</button>
               <button type="button" className="ed-footer-link" onClick={() => openYear(2025)}>Latest Report: CY 2025</button>
+              <a className="ed-footer-link" href="/docs">REST API &amp; MCP Server (/docs)</a>
+              <a className="ed-footer-link" href="/api/v1/openapi.json">OpenAPI 3.1 Spec</a>
             </div>
           </div>
           <div style={{ paddingTop: 18, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>
