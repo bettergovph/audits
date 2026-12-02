@@ -59,12 +59,12 @@ export function OpinionsTab({ overview, directory, onOpenLgu }: Props) {
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">National Audit Opinion Breakdown (2018–2025)</h3>
+            <h3 className="card-title">National Audit Opinion Breakdown (2017–2025)</h3>
           </div>
           <div className="card-body">
             <div style={{ width: '100%', height: 320 }}>
               <ResponsiveContainer>
-                <BarChart data={overview.opinionsByYear.filter((o) => o.year >= 2018)}>
+                <BarChart data={overview.opinionsByYear.filter((o) => o.year >= 2017)}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dbe3ef" />
                   <XAxis dataKey="year" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
@@ -101,11 +101,45 @@ export function OpinionsTab({ overview, directory, onOpenLgu }: Props) {
         </div>
       </div>
 
+      {overview.findingsSummary && overview.findingsSummary.byCategory.length > 0 && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h3 className="card-title">Most Common COA Audit Findings Nationwide (CY 2017–2025)</h3>
+              <p className="card-subtitle">
+                {fmtInt(overview.findingsSummary.totalFindings)} specific audit findings extracted across{' '}
+                {fmtInt(overview.findingsSummary.lguCountWithFindings)} Local Government Units. Click any LGU below to read its exact findings.
+              </p>
+            </div>
+          </div>
+          <div className="card-body">
+            <div style={{ width: '100%', height: 320 }}>
+              <ResponsiveContainer>
+                <BarChart
+                  data={overview.findingsSummary.byCategory}
+                  layout="vertical"
+                  margin={{ left: 8, right: 20, top: 4, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#dbe3ef" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="category" width={165} tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v: unknown) => [fmtInt(Number(v)), 'Findings']}
+                    contentStyle={{ borderRadius: 0, border: '1px solid #08286e', fontSize: 12 }}
+                  />
+                  <Bar dataKey="count" fill="#0b4fd9" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="card">
         <div className="card-header">
           <div>
             <h3 className="card-title">Browse Localities by Latest COA Audit Opinion</h3>
-            <p className="card-subtitle">Click any LGU to inspect its multi-year opinion timeline and financial statements.</p>
+            <p className="card-subtitle">Click any LGU to inspect its multi-year opinion timeline, specific COA audit findings, and financial statements.</p>
           </div>
           <div className="pill-group">
             {['all', 'Unmodified', 'Qualified', 'Adverse', 'Disclaimer', 'Not Audited'].map((op) => (
@@ -144,22 +178,33 @@ export function OpinionsTab({ overview, directory, onOpenLgu }: Props) {
                 <th className="num">Latest Assets</th>
                 <th className="num">Yrs Reported</th>
                 <th>Latest Opinion</th>
+                <th>Issues (Latest)</th>
               </tr>
             </thead>
             <tbody>
-              {matchingLgus.map((d) => (
-                <tr key={d.slug} className="clickable" onClick={() => onOpenLgu(d.slug)}>
-                  <td>
-                    <div className="cell-primary">{d.name}</div>
-                    <div className="cell-secondary">{d.province || 'Provincial / Independent'}</div>
-                  </td>
-                  <td><span className={tierBadgeClass(d.type)}>{fmtTierLabel(d.type)}</span></td>
-                  <td className="mono">{d.region}</td>
-                  <td className="num" style={{ fontWeight: 600 }}>{fmtPhpCompact(d.latestAssets)}</td>
-                  <td className="num">{fmtInt(d.yearsCount)}</td>
-                  <td><span className={opinionBadgeClass(d.latestOpinion)}>{d.latestOpinion}</span></td>
-                </tr>
-              ))}
+              {matchingLgus.map((d) => {
+                const cnt = d.latestFindingsCount ?? 0;
+                return (
+                  <tr key={d.slug} className="clickable" onClick={() => onOpenLgu(d.slug)}>
+                    <td>
+                      <div className="cell-primary">{d.name}</div>
+                      <div className="cell-secondary">{d.province || 'Provincial / Independent'}</div>
+                    </td>
+                    <td><span className={tierBadgeClass(d.type)}>{fmtTierLabel(d.type)}</span></td>
+                    <td className="mono">{d.region}</td>
+                    <td className="num" style={{ fontWeight: 600 }}>{fmtPhpCompact(d.latestAssets)}</td>
+                    <td className="num">{fmtInt(d.yearsCount)}</td>
+                    <td><span className={opinionBadgeClass(d.latestOpinion)}>{d.latestOpinion}</span></td>
+                    <td className="mono" style={{ fontSize: 11.5 }}>
+                      {cnt > 0
+                        ? `${cnt} ${cnt === 1 ? 'issue' : 'issues'}`
+                        : d.latestOpinion === 'Unmodified'
+                          ? 'Clean'
+                          : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

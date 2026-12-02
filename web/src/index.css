@@ -1115,12 +1115,17 @@ table.fs-table tr.fs-total td {
   padding: 6px 10px;
   border: 1px solid var(--ed-rule-strong);
   background: var(--ed-paper);
-  min-width: 68px;
+  min-width: 72px;
   cursor: pointer;
 }
 
-.opinion-chip:hover {
+.opinion-chip:hover,
+.opinion-chip.selected {
   border-color: var(--ed-navy);
+}
+
+.opinion-chip.selected {
+  background: var(--ed-navy-tint);
 }
 
 .opinion-chip-yr {
@@ -1129,6 +1134,132 @@ table.fs-table tr.fs-total td {
   font-weight: 700;
   color: var(--ed-ink);
   margin-bottom: 3px;
+}
+
+.opinion-chip-cnt {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ed-ink-3);
+}
+
+/* COA Audit Findings Panel */
+.findings-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ed-rule);
+}
+
+.findings-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.findings-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.finding-cat-pill {
+  padding: 4px 10px;
+  border: 1px solid var(--ed-rule-strong);
+  background: var(--ed-paper-2);
+  color: var(--ed-ink-2);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.finding-cat-pill:hover {
+  border-color: var(--ed-navy);
+  color: var(--ed-navy);
+}
+
+.finding-cat-pill.active {
+  background: var(--ed-navy);
+  border-color: var(--ed-navy);
+  color: #ffffff;
+}
+
+.finding-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.finding-card {
+  border: 1px solid var(--ed-rule);
+  border-left: 3px solid var(--ed-navy);
+  background: var(--ed-paper-2);
+  padding: 12px 14px;
+}
+
+.finding-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+
+.finding-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ed-navy-ink);
+}
+
+.finding-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: #ffffff;
+  border: 1px solid var(--ed-rule-strong);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ed-navy-ink);
+}
+
+.finding-amt {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: #fef6e4;
+  border: 1px solid #d9a74a;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #7c4f05;
+}
+
+.finding-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--ed-ink);
+  overflow-wrap: anywhere;
+}
+
+.finding-empty-clean {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #edf8f1;
+  border: 1px solid #8ac4a2;
+  border-left: 4px solid var(--ed-success);
+  font-size: 13px;
+  color: #0e3e25;
 }
 
 /* Subbar */

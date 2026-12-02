@@ -94,6 +94,14 @@ export interface HighlightLgu {
   revenuePerCapita?: number;
 }
 
+export interface FindingsSummary {
+  totalFindings: number;
+  yearsCovered: number[];
+  lguCountWithFindings: number;
+  byCategory: Array<{ category: string; count: number }>;
+  byYear: Array<{ year: number; count: number }>;
+}
+
 export interface OverviewData {
   years: number[];
   latestYear: number;
@@ -102,6 +110,7 @@ export interface OverviewData {
   regionsMeta: RegionMeta[];
   regionalByYear: Record<string, RegionYearSummary[]>;
   opinionsByYear: OpinionYearSummary[];
+  findingsSummary?: FindingsSummary;
   peerBenchmarks: Record<string, PeerBenchmark>;
   highlights: {
     topProvinces: HighlightLgu[];
@@ -133,6 +142,7 @@ export interface DirectoryEntry {
   latestOpinion: AuditOpinion | null;
   yearsCount: number;
   assetsCagr: number | null;
+  latestFindingsCount?: number;
 }
 
 export interface LguMeta {
@@ -217,13 +227,23 @@ export interface BarangayYearAggregate {
   surplus: number | null;
 }
 
+export interface AuditFindingItem {
+  cat: string;
+  text: string;
+  amt: number | null;
+  pg?: number;
+}
+
 export interface LguOpinionRecord {
   fy: number;
   opinion: AuditOpinion;
   rawOpinion: string;
   sourceFile: string;
   sourcePage: number;
+  findings?: AuditFindingItem[];
 }
+
+export type RegionFindingsBundle = Record<string, Record<string, AuditFindingItem[]>>;
 
 export interface LguDossier {
   meta: LguMeta;

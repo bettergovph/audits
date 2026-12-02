@@ -79,7 +79,7 @@ const TOOLS: ToolDef[] = [
     name: 'get_lgu',
     title: 'Get LGU 24-Year Financial Dossier & Reconstructed Statements',
     description:
-      'Retrieve full 24-year financials (2002–2025), reconstructed Balance Sheet, Income/Performance, Cash Flows (including expanded 2002–2007 sub-accounts), Barangay aggregates (2010–2025), COA audit opinions, per-capita ratios, and peer median benchmarks for one LGU by slug or PSGC code.',
+      'Retrieve full 24-year financials (2002–2025), reconstructed Balance Sheet, Income/Performance, Cash Flows (including expanded 2002–2007 sub-accounts), Barangay aggregates (2010–2025), COA audit opinions with itemized CY 2017–2025 findings/reasons, per-capita ratios, and peer median benchmarks for one LGU by slug or PSGC code.',
     inputSchema: {
       type: 'object',
       required: ['slug'],
@@ -157,9 +157,9 @@ const TOOLS: ToolDef[] = [
   },
   {
     name: 'get_audit_opinions',
-    title: 'Get COA LGU Audit Opinions (2008–2010, 2012, 2018–2025)',
+    title: 'Get COA LGU Audit Opinions & Findings Summary (2008–2010, 2012, 2017–2025)',
     description:
-      'Get national audit opinion breakdown across audited years, FY 2025 regional Unmodified rates, and filterable LGU opinion listings.',
+      'Get national audit opinion breakdown across audited years, itemized COA audit findings category summary (CY 2017–2025), FY 2025 regional Unmodified rates, and filterable LGU opinion listings.',
     inputSchema: {
       type: 'object',
       properties: {

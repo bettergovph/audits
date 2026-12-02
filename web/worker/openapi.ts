@@ -61,7 +61,7 @@ export const OPENAPI_SPEC = {
     '/api/v1/lgus/{slug}': {
       get: {
         summary: 'Single LGU 24-year financial dossier & reconstructed statements (Alias: /api/v1/directory/{slug})',
-        description: 'Look up any Province, City, or Municipality by slug (e.g. city-makati) or 10-digit PSGC code. Returns full 2002–2025 financials, reconstructed Balance Sheet / Performance / Cash Flows with YoY deltas, 2002–2007 sub-accounts, Barangay aggregates, Audit Opinions, per-capita ratios, and peer median benchmarks.',
+        description: 'Look up any Province, City, or Municipality by slug (e.g. city-makati) or 10-digit PSGC code. Returns full 2002–2025 financials, reconstructed Balance Sheet / Performance / Cash Flows with YoY deltas, 2002–2007 sub-accounts, Barangay aggregates, COA Audit Opinions with itemized CY 2017–2025 audit findings/reasons, per-capita ratios, and peer median benchmarks.',
         parameters: [
           { name: 'slug', in: 'path', required: true, schema: { type: 'string' }, example: 'city-makati' },
           { name: 'year', in: 'query', schema: { type: 'integer', minimum: 2002, maximum: 2025 }, description: 'Fiscal year to spotlight in selectedStatement (defaults to latest submitted year)' },
@@ -134,7 +134,7 @@ export const OPENAPI_SPEC = {
     },
     '/api/v1/opinions': {
       get: {
-        summary: 'COA Audit Opinions across CY 2008–2010, 2012, and 2018–2025',
+        summary: 'COA Audit Opinions & Findings Summary across CY 2008–2010, 2012, and 2017–2025',
         parameters: [
           { name: 'opinion', in: 'query', schema: { type: 'string', enum: ['Unmodified', 'Qualified', 'Adverse', 'Disclaimer', 'Not Audited'] } },
           { name: 'type', in: 'query', schema: { type: 'string', enum: ['province', 'city', 'municipality'] } },

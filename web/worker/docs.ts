@@ -184,7 +184,7 @@ const DOCS_HTML = `<!doctype html>
       </thead>
       <tbody>
         <tr><td><code>search_lgus</code></td><td>Search, filter, and sort 1,927 unified LGUs by name, province, region, PSGC code, tier, income class, or latest audit opinion.</td></tr>
-        <tr><td><code>get_lgu</code></td><td>Full 24-year financial dossier, reconstructed Balance Sheet / Performance / Cash Flows (with 2002–2007 sub-accounts), Barangay aggregates, opinions, and per-capita peer benchmarks.</td></tr>
+        <tr><td><code>get_lgu</code></td><td>Full 24-year financial dossier, reconstructed Balance Sheet / Performance / Cash Flows (with 2002–2007 sub-accounts), Barangay aggregates, COA opinions with itemized CY 2017–2025 findings, and per-capita peer benchmarks.</td></tr>
         <tr><td><code>compare_lgus</code></td><td>Side-by-side 24-year comparison of 2–5 LGUs (total PHP or per-resident).</td></tr>
         <tr><td><code>get_overview</code></td><td>National 24-year trends by tier, 18-region summaries, audit opinion trends, and FY 2025 leaders.</td></tr>
         <tr><td><code>get_regions</code></td><td>Summary metrics, FY 2025 Unmodified opinion rates, and 24-year series for all 18 regions.</td></tr>
@@ -206,8 +206,8 @@ const DOCS_HTML = `<!doctype html>
           <td>Search &amp; paginate 1,927 LGUs. Params: <code>q</code>, <code>type</code>, <code>region</code>, <code>province</code>, <code>income_class</code>, <code>opinion</code>, <code>sort</code>, <code>order</code>, <code>limit</code>, <code>offset</code>. Alias: <code>/api/v1/directory</code>.</td>
         </tr>
         <tr>
-          <td><span class="method">GET</span> <a href="/api/v1/lgus/city-makati?year=2024"><code>/api/v1/lgus/{slug_or_psgc}</code></a></td>
-          <td>24-year financial dossier &amp; reconstructed statements (Balance Sheet, Income, Cash Flow, Barangays, Opinions, Per Capita). Optional: <code>?year=2006</code> for expanded 2002–2007 line items.</td>
+          <td><span class="method">GET</span> <a href="/api/v1/lgus/city-malabon?year=2025"><code>/api/v1/lgus/{slug_or_psgc}</code></a></td>
+          <td>24-year financial dossier &amp; reconstructed statements (Balance Sheet, Income, Cash Flow, Barangays, Opinions + itemized CY 2017–2025 COA findings, Per Capita). Optional: <code>?year=2006</code> for expanded 2002–2007 line items.</td>
         </tr>
         <tr>
           <td><span class="method">GET</span> <a href="/api/v1/compare?slugs=city-makati,city-cebu-cebu"><code>/api/v1/compare</code></a></td>
@@ -234,8 +234,8 @@ const DOCS_HTML = `<!doctype html>
           <td>Single-year nationwide snapshot + LGU &amp; optional Barangay tables (<code>?type=&amp;region=&amp;q=&amp;include_barangays=true</code>).</td>
         </tr>
         <tr>
-          <td><span class="method">GET</span> <a href="/api/v1/opinions?opinion=Unmodified&amp;limit=10"><code>/api/v1/opinions</code></a></td>
-          <td>National COA audit opinion trends (2008–2025) and filterable LGU opinion list.</td>
+          <td><span class="method">GET</span> <a href="/api/v1/opinions?opinion=Qualified&amp;limit=10"><code>/api/v1/opinions</code></a></td>
+          <td>National COA audit opinion trends (2008–2025), CY 2017–2025 findings category summary, and filterable LGU opinion list.</td>
         </tr>
         <tr>
           <td><span class="method">GET</span> <a href="/api/v1/sources"><code>/api/v1/sources</code></a></td>

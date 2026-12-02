@@ -125,7 +125,17 @@ interface DirectoryRow {
   latestOpinion: string | null;
   yearsCount: number;
   assetsCagr: number | null;
+  latestFindingsCount: number;
 }
+
+interface AuditFindingItem {
+  cat: string;
+  text: string;
+  amt: number | null;
+  pg?: number;
+}
+
+type RegionFindingsBundle = Record<string, Record<string, AuditFindingItem[]>>;
 
 interface RawDirectoryPayload {
   columns: string[];
@@ -150,6 +160,7 @@ interface OverviewPayload {
   }>;
   regionalByYear: Record<string, Array<Record<string, unknown> & { year: number }>>;
   opinionsByYear: Array<Record<string, unknown> & { year: number; total: number }>;
+  findingsSummary?: Record<string, unknown>;
   peerBenchmarks: Record<string, { count: number; medianAssetsPc: number; medianRevPc: number; medianDebtRatio: number }>;
   highlights: Record<string, unknown[]>;
 }
@@ -200,7 +211,14 @@ interface LguDossier {
   financials: FinRecord[];
   historicalItems: Record<string, Record<string, number | null>>;
   barangays: Array<Record<string, number | null> & { fy: number }>;
-  opinions: Array<{ fy: number; opinion: string; rawOpinion: string; sourceFile: string; sourcePage: number }>;
+  opinions: Array<{
+    fy: number;
+    opinion: string;
+    rawOpinion: string;
+    sourceFile: string;
+    sourcePage: number;
+    findings?: AuditFindingItem[];
+  }>;
 }
 
 interface RegionBundle {
@@ -222,6 +240,7 @@ let cachedDirRows: DirectoryRow[] | null = null;
 let cachedBySlug: Map<string, DirectoryRow> | null = null;
 let cachedByPsgc: Map<string, DirectoryRow> | null = null;
 const regionCache = new Map<string, RegionBundle>();
+const findingsCache = new Map<string, RegionFindingsBundle>();
 const yearCache = new Map<number, RawYearPayload>();
 
 async function fetchJsonAsset<T>(env: Env, origin: string, assetPath: string): Promise<T> {
@@ -263,6 +282,7 @@ async function loadDirectory(env: Env, origin: string): Promise<DirectoryRow[]> 
     latestOpinion: r[18] ? String(r[18]) : null,
     yearsCount: Number(r[19] ?? 1),
     assetsCagr: r[20] === null || r[20] === undefined ? null : Number(r[20]),
+    latestFindingsCount: r[21] === null || r[21] === undefined ? 0 : Number(r[21]),
   }));
   cachedDirRows = rows;
   cachedBySlug = new Map(rows.map((r) => [r.slug, r]));
@@ -287,6 +307,26 @@ async function loadRegionBundle(env: Env, origin: string, code: string): Promise
   const bundle = await fetchJsonAsset<RegionBundle>(env, origin, `/data/regions/${clean}.json`);
   regionCache.set(clean, bundle);
   return bundle;
+}
+
+async function loadRegionFindings(env: Env, origin: string, code: string): Promise<RegionFindingsBundle> {
+  const clean = code.trim().toUpperCase();
+  if (!SAFE_REGION_RE.test(clean)) return {};
+  const hit = findingsCache.get(clean);
+  if (hit) return hit;
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${origin}/data/findings/${clean}.json`));
+    if (!res.ok) return {};
+    const bundle = (await res.json()) as RegionFindingsBundle;
+    if (findingsCache.size >= 3) {
+      const oldest = findingsCache.keys().next().value;
+      if (oldest !== undefined) findingsCache.delete(oldest);
+    }
+    findingsCache.set(clean, bundle);
+    return bundle;
+  } catch {
+    return {};
+  }
 }
 
 async function loadYearBundle(env: Env, origin: string, year: number): Promise<RawYearPayload> {
@@ -365,6 +405,7 @@ function enrichDirectorySummary(d: DirectoryRow) {
     assets_per_capita_php: assetsPerCapita,
     revenue_per_capita_php: revenuePerCapita,
     latest_opinion: d.latestOpinion,
+    latest_findings_count: d.latestFindingsCount,
     years_reported: d.yearsCount,
     assets_cagr_pct: d.assetsCagr,
     url: `${SITE_ORIGIN}/lgu/${d.slug}`,
@@ -497,15 +538,22 @@ async function resolveDirectoryEntry(env: Env, origin: string, slugOrPsgc: strin
 export async function getLgu(env: Env, origin: string, slugOrPsgc: string, yearParam?: number | string | null) {
   const dirEntry = await resolveDirectoryEntry(env, origin, slugOrPsgc);
   const reqYear = parseOptionalYear(yearParam);
-  const [overview, regionBundle] = await Promise.all([
+  const [overview, regionBundle, regionFindings] = await Promise.all([
     loadOverviewData(env, origin),
     loadRegionBundle(env, origin, dirEntry.region),
+    loadRegionFindings(env, origin, dirEntry.region),
   ]);
 
   const dossier = regionBundle.lgus[dirEntry.slug];
   if (!dossier) {
     throw new ApiError(404, 'lgu_not_found', `Dossier unavailable for "${dirEntry.slug}".`);
   }
+
+  const slugFindings = regionFindings[dirEntry.slug] ?? {};
+  const enrichedOpinions = dossier.opinions.map((op) => ({
+    ...op,
+    findings: slugFindings[String(op.fy)] ?? [],
+  }));
 
   const fins = dossier.financials;
   const finByYr = new Map(fins.map((f) => [f.fy, f]));
@@ -521,8 +569,10 @@ export async function getLgu(env: Env, origin: string, slugOrPsgc: string, yearP
   }
   const prevFin = finByYr.get(spotYear - 1) ?? null;
   const activeHist = dossier.historicalItems[String(spotYear)] ?? null;
-  const opByYr = new Map(dossier.opinions.map((o) => [o.fy, o]));
+  const opByYr = new Map(enrichedOpinions.map((o) => [o.fy, o]));
   const activeOpinion = opByYr.get(spotYear) ?? null;
+  const latestOpWithFindings = [...enrichedOpinions].reverse().find((o) => o.findings.length > 0) ?? null;
+  const totalFindingsCount = enrichedOpinions.reduce((acc, o) => acc + o.findings.length, 0);
 
   const spotPop = getRefPopulation(dossier.meta, spotYear);
   const icClean = (dossier.meta.incomeClass ?? 'All').replace(/\*$/, '').trim() || 'All';
@@ -633,7 +683,13 @@ export async function getLgu(env: Env, origin: string, slugOrPsgc: string, yearP
       },
       timeline_financials: fins,
       barangay_aggregates: dossier.barangays,
-      audit_opinions: dossier.opinions,
+      audit_opinions: enrichedOpinions,
+      audit_findings_summary: {
+        total_findings: totalFindingsCount,
+        years_with_findings: enrichedOpinions.filter((o) => o.findings.length > 0).map((o) => o.fy),
+        latest_year_with_findings: latestOpWithFindings?.fy ?? null,
+        latest_findings: latestOpWithFindings?.findings ?? [],
+      },
     },
   };
 }
@@ -981,6 +1037,7 @@ export async function getAuditOpinions(
     },
     data: {
       opinions_by_year: ov.opinionsByYear,
+      findings_summary: ov.findingsSummary ?? null,
       regional_unmodified_rate_2025: ov.regionsMeta.map((r) => ({
         region: r.code,
         name: r.shortName,
@@ -1005,7 +1062,7 @@ export async function getSourcesAndR2(env: Env, origin: string) {
         { era: '2002–2007', standard: 'NGAS', source: 'Volume_III-B.pdf', unit: 'thousand_pesos', notes: 'Aggregate BS, I&E, and Cash Flow schedules with sub-accounts' },
         { era: '2008–2010 & 2012', standard: 'NGAS', source: 'Volume_III.pdf', unit: 'exact_pesos', notes: 'Municipalities tables + Section 6 Province/City Excerpts' },
         { era: '2011 & 2013–2014', standard: 'NGAS', source: '2011_Volume_III-A.pdf / 2013_Volume_III.pdf / 2014_Volume_I.pdf', unit: 'thousand_pesos', notes: 'Full 4-tier tables' },
-        { era: '2015–2019', standard: 'PPSAS', source: 'Volume_I.pdf + Volume_II.pdf (2018+)', unit: 'thousand_pesos', notes: 'Transfers included in Revenue' },
+        { era: '2015–2019', standard: 'PPSAS', source: 'Volume_I.pdf + Volume_II.pdf (2017+)', unit: 'thousand_pesos', notes: 'Transfers included in Revenue; itemized COA audit findings start CY 2017' },
         { era: '2020–2025', standard: 'IPSAS', source: 'Volume_I.pdf + Volume_II.pdf', unit: 'thousand_pesos', notes: 'Net Subsidies (2020+) & Net Non-Operating Income (2025+) split out' },
       ],
       psgc_enrichment: {
@@ -1022,6 +1079,7 @@ export async function getSourcesAndR2(env: Env, origin: string) {
           `${R2_ORIGIN}/csv/lgu_historical_line_items.csv`,
           `${R2_ORIGIN}/csv/barangay_financial_profiles.csv`,
           `${R2_ORIGIN}/csv/lgu_audit_opinions.csv`,
+          `${R2_ORIGIN}/csv/lgu_audit_findings.csv`,
         ],
         manifests: [
           `${R2_ORIGIN}/manifests/verification_summary.json`,

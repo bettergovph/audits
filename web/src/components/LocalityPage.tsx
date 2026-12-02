@@ -64,12 +64,17 @@ export function LocalityPage({
   const [peerDossier, setPeerDossier] = useState<LguDossier | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedFy, setSelectedFy] = useState<number>(initialYear ?? 2025);
+  const [selectedOpFy, setSelectedOpFy] = useState<number | null>(null);
+  const [findingsScope, setFindingsScope] = useState<'year' | 'all'>('year');
+  const [findingCatFilter, setFindingCatFilter] = useState<string>('all');
   const [compactNums, setCompactNums] = useState(false);
   const [chartMode, setChartMode] = useState<'total' | 'perCapita'>('total');
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setFindingsScope('year');
+    setFindingCatFilter('all');
     loadLguDossier(slug).then((d) => {
       if (cancelled) return;
       setDossier(d);
@@ -81,6 +86,17 @@ export function LocalityPage({
           const submittedLast = [...d.financials].reverse().find((f) => f.submitted === 1);
           setSelectedFy((submittedLast ?? d.financials[d.financials.length - 1]).fy);
         }
+      }
+      if (d && d.opinions.length > 0) {
+        if (initialYear && d.opinions.some((o) => o.fy === initialYear)) {
+          setSelectedOpFy(initialYear);
+        } else {
+          const latestWithIssues = [...d.opinions].reverse().find((o) => (o.findings?.length ?? 0) > 0);
+          const fallbackLast = d.opinions[d.opinions.length - 1];
+          setSelectedOpFy((latestWithIssues ?? fallbackLast).fy);
+        }
+      } else {
+        setSelectedOpFy(null);
       }
     });
     return () => {
@@ -203,6 +219,68 @@ export function LocalityPage({
   const prevFin = activeFin ? derived.finByYr.get(activeFin.fy - 1) : undefined;
   const activeHist = activeFin ? historicalItems[String(activeFin.fy)] : undefined;
   const activeOp = activeFin ? derived.opByYr.get(activeFin.fy) : undefined;
+  const focusedOp =
+    (selectedOpFy !== null ? derived.opByYr.get(selectedOpFy) : undefined) ??
+    activeOp ??
+    derived.latestOp ??
+    undefined;
+
+  const allFindings = useMemo(() => {
+    const out: Array<{
+      fy: number;
+      opinion: LguDossier['opinions'][number]['opinion'];
+      sourceFile: string;
+      cat: string;
+      text: string;
+      amt: number | null;
+      pg?: number;
+      idx: number;
+    }> = [];
+    for (const op of [...opinions].reverse()) {
+      (op.findings ?? []).forEach((f, i) => {
+        out.push({
+          fy: op.fy,
+          opinion: op.opinion,
+          sourceFile: op.sourceFile,
+          cat: f.cat,
+          text: f.text,
+          amt: f.amt,
+          pg: f.pg ?? op.sourcePage,
+          idx: i + 1,
+        });
+      });
+    }
+    return out;
+  }, [opinions]);
+
+  const scopedFindings = useMemo(() => {
+    if (findingsScope === 'all') return allFindings;
+    if (!focusedOp) return [];
+    return (focusedOp.findings ?? []).map((f, i) => ({
+      fy: focusedOp.fy,
+      opinion: focusedOp.opinion,
+      sourceFile: focusedOp.sourceFile,
+      cat: f.cat,
+      text: f.text,
+      amt: f.amt,
+      pg: f.pg ?? focusedOp.sourcePage,
+      idx: i + 1,
+    }));
+  }, [findingsScope, allFindings, focusedOp]);
+
+  const availableFindingCats = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const f of scopedFindings) {
+      counts.set(f.cat, (counts.get(f.cat) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [scopedFindings]);
+
+  const visibleFindings = useMemo(() => {
+    if (findingCatFilter === 'all') return scopedFindings;
+    return scopedFindings.filter((f) => f.cat === findingCatFilter);
+  }, [scopedFindings, findingCatFilter]);
+
   const unitLabel = chartMode === 'perCapita' ? '₱ / Resident' : '₱ Millions';
 
   const handleExportCsv = () => {
@@ -350,35 +428,189 @@ export function LocalityPage({
         </div>
       </div>
 
-      {/* Audit Opinion Timeline Strip */}
+      {/* Audit Opinion History & Specific COA Findings */}
       {opinions.length > 0 && (
         <div className="card">
           <div className="card-header">
             <div>
-              <h3 className="card-title">Audit Opinion History (CY {opinions[0].fy}–{opinions[opinions.length - 1].fy})</h3>
-              <p className="card-subtitle">Click any year chip below to jump straight to that year&rsquo;s reconstructed financial statements.</p>
+              <h3 className="card-title">
+                COA Audit Opinions &amp; Specific Findings (CY {opinions[0].fy}–{opinions[opinions.length - 1].fy})
+              </h3>
+              <p className="card-subtitle">
+                Click any year chip to inspect the exact COA audit issues (&ldquo;Reasons for Opinion other than Unmodified&rdquo;) and financial statements.
+              </p>
             </div>
+            {allFindings.length > 0 && (
+              <div className="pill-group" role="group" aria-label="Audit findings scope">
+                <button
+                  type="button"
+                  className={`pill-btn ${findingsScope === 'year' ? 'active' : ''}`}
+                  onClick={() => {
+                    setFindingsScope('year');
+                    setFindingCatFilter('all');
+                  }}
+                >
+                  {focusedOp ? `CY ${focusedOp.fy} (${focusedOp.findings?.length ?? 0})` : 'Selected Year'}
+                </button>
+                <button
+                  type="button"
+                  className={`pill-btn ${findingsScope === 'all' ? 'active' : ''}`}
+                  onClick={() => {
+                    setFindingsScope('all');
+                    setFindingCatFilter('all');
+                  }}
+                >
+                  All Audited Years ({allFindings.length})
+                </button>
+              </div>
+            )}
           </div>
           <div className="card-body">
             <div className="opinion-strip">
-              {opinions.map((op) => (
-                <button
-                  key={op.fy}
-                  type="button"
-                  className="opinion-chip"
-                  style={{
-                    borderColor: selectedFy === op.fy ? 'var(--ed-navy)' : undefined,
-                    background: selectedFy === op.fy ? 'var(--ed-navy-tint)' : undefined,
-                  }}
-                  onClick={() => setSelectedFy(op.fy)}
-                >
-                  <span className="opinion-chip-yr">{op.fy}</span>
-                  <span className={opinionBadgeClass(op.opinion)} style={{ fontSize: 9, padding: '2px 5px' }}>
-                    {op.opinion === 'Not Audited' ? 'No FS' : op.opinion}
-                  </span>
-                </button>
-              ))}
+              {opinions.map((op) => {
+                const cnt = op.findings?.length ?? 0;
+                const isSelected = focusedOp?.fy === op.fy && findingsScope === 'year';
+                return (
+                  <button
+                    key={op.fy}
+                    type="button"
+                    className={`opinion-chip ${isSelected ? 'selected' : ''}`}
+                    onClick={() => {
+                      setSelectedFy(op.fy);
+                      setSelectedOpFy(op.fy);
+                      setFindingsScope('year');
+                      setFindingCatFilter('all');
+                    }}
+                  >
+                    <span className="opinion-chip-yr">{op.fy}</span>
+                    <span className={opinionBadgeClass(op.opinion)} style={{ fontSize: 9, padding: '2px 5px' }}>
+                      {op.opinion === 'Not Audited' ? 'No FS' : op.opinion}
+                    </span>
+                    <span className="opinion-chip-cnt">
+                      {cnt > 0 ? `${cnt} ${cnt === 1 ? 'issue' : 'issues'}` : op.fy >= 2017 && op.opinion === 'Unmodified' ? 'Clean' : 'Summary'}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+
+            {focusedOp && (
+              <div className="findings-panel">
+                <div className="findings-panel-head">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    {findingsScope === 'all' ? (
+                      <strong style={{ fontSize: 14, color: 'var(--ed-ink)' }}>
+                        All Extracted COA Findings ({scopedFindings.length} issues across CY 2017–2025)
+                      </strong>
+                    ) : (
+                      <>
+                        <strong style={{ fontSize: 14, color: 'var(--ed-ink)' }}>
+                          CY {focusedOp.fy} COA Findings
+                        </strong>
+                        <span className={opinionBadgeClass(focusedOp.opinion)}>{focusedOp.rawOpinion}</span>
+                        <span className="mono" style={{ fontSize: 11.5, color: 'var(--ed-ink-3)' }}>
+                          Source: {focusedOp.sourceFile} · p. {focusedOp.sourcePage}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {availableFindingCats.length > 1 && (
+                  <div className="findings-cat-bar">
+                    <button
+                      type="button"
+                      className={`finding-cat-pill ${findingCatFilter === 'all' ? 'active' : ''}`}
+                      onClick={() => setFindingCatFilter('all')}
+                    >
+                      All Categories ({scopedFindings.length})
+                    </button>
+                    {availableFindingCats.map(([cat, cnt]) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        className={`finding-cat-pill ${findingCatFilter === cat ? 'active' : ''}`}
+                        onClick={() => setFindingCatFilter(cat)}
+                      >
+                        {cat} ({cnt})
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {visibleFindings.length > 0 ? (
+                  <div className="finding-list">
+                    {visibleFindings.map((f, i) => (
+                      <article key={`${f.fy}-${f.idx}-${i}`} className="finding-card">
+                        <div className="finding-card-head">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            <span className="mono finding-num">#{i + 1}</span>
+                            {findingsScope === 'all' && (
+                              <span className="badge badge-other">CY {f.fy} · {f.opinion}</span>
+                            )}
+                            <span className="finding-cat">{f.cat}</span>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                            {f.amt !== null && (
+                              <span className="finding-amt">{fmtPhpCompact(f.amt)} mentioned</span>
+                            )}
+                            <span className="mono" style={{ fontSize: 11, color: 'var(--ed-ink-3)' }}>
+                              {f.sourceFile} p.{f.pg}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="finding-text">{f.text}</p>
+                      </article>
+                    ))}
+                  </div>
+                ) : focusedOp.opinion === 'Unmodified' ? (
+                  <div className="finding-empty-clean">
+                    <CheckCircle2 size={16} color="#006939" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <strong>Clean (Unmodified) Opinion in CY {focusedOp.fy}:</strong> COA rendered an Unmodified opinion on the fairness of presentation of the financial statements with no listed exception reasons in Volume II Part I.
+                      {allFindings.length > 0 && (
+                        <div style={{ marginTop: 8 }}>
+                          <button
+                            type="button"
+                            className="btn"
+                            style={{ height: 30, padding: '0 10px', fontSize: 12 }}
+                            onClick={() => {
+                              setFindingsScope('all');
+                              setFindingCatFilter('all');
+                            }}
+                          >
+                            Show all {allFindings.length} historical COA findings (2017–2025)
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="ed-scope-banner" style={{ marginBottom: 0, marginTop: 12 }}>
+                    <Info size={16} color="#0b4fd9" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <strong>CY {focusedOp.fy} Opinion ({focusedOp.rawOpinion}):</strong> Detailed bullet-by-bullet COA exception findings are digitized for Volume II Part I tables (CY 2017–2025).
+                      {focusedOp.fy < 2017 && ` Refer to ${focusedOp.sourceFile} p. ${focusedOp.sourcePage} for the historical narrative excerpt.`}
+                      {allFindings.length > 0 && (
+                        <div style={{ marginTop: 8 }}>
+                          <button
+                            type="button"
+                            className="btn"
+                            style={{ height: 30, padding: '0 10px', fontSize: 12 }}
+                            onClick={() => {
+                              setFindingsScope('all');
+                              setFindingCatFilter('all');
+                            }}
+                          >
+                            View {allFindings.length} digitized findings from CY 2017–2025
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

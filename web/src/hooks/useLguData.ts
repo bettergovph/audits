@@ -6,6 +6,7 @@ import type {
   LguType,
   OverviewData,
   RegionBundle,
+  RegionFindingsBundle,
   YearBarangayRow,
   YearBundle,
   YearLguRow,
@@ -46,6 +47,7 @@ function hydrateDirectory(raw: RawDirectoryPayload): DirectoryEntry[] {
     latestOpinion: r[18] ? (String(r[18]) as AuditOpinion) : null,
     yearsCount: Number(r[19] ?? 1),
     assetsCagr: r[20] === null || r[20] === undefined ? null : Number(r[20]),
+    latestFindingsCount: r[21] === null || r[21] === undefined ? 0 : Number(r[21]),
   }));
 }
 
@@ -93,6 +95,7 @@ export function useLguData() {
   const [error, setError] = useState<string | null>(null);
 
   const regionCache = useRef<Map<string, RegionBundle>>(new Map());
+  const findingsCache = useRef<Map<string, RegionFindingsBundle>>(new Map());
   const yearCache = useRef<Map<number, YearBundle>>(new Map());
   const slugIndexRef = useRef<Map<string, DirectoryEntry>>(new Map());
 
@@ -141,23 +144,55 @@ export function useLguData() {
     return bundle;
   }, []);
 
+  const loadRegionFindings = useCallback(async (code: string): Promise<RegionFindingsBundle> => {
+    const clean = code.toUpperCase();
+    const cached = findingsCache.current.get(clean);
+    if (cached) return cached;
+    try {
+      const res = await fetch(`/data/findings/${encodeURIComponent(clean)}.json`);
+      if (!res.ok) return {};
+      const bundle: RegionFindingsBundle = await res.json();
+      findingsCache.current.set(clean, bundle);
+      return bundle;
+    } catch {
+      return {};
+    }
+  }, []);
+
   const loadLguDossier = useCallback(
     async (slug: string): Promise<LguDossier | null> => {
+      const mergeFindings = (dossier: LguDossier, rf: RegionFindingsBundle): LguDossier => {
+        const slugFindings = rf[slug] ?? {};
+        return {
+          ...dossier,
+          opinions: dossier.opinions.map((op) => ({
+            ...op,
+            findings: slugFindings[String(op.fy)] ?? [],
+          })),
+        };
+      };
+
       const entry = slugIndexRef.current.get(slug);
       if (entry) {
-        const rb = await loadRegion(entry.region);
-        if (rb && rb.lgus[slug]) return rb.lgus[slug];
+        const [rb, rf] = await Promise.all([
+          loadRegion(entry.region),
+          loadRegionFindings(entry.region),
+        ]);
+        if (rb && rb.lgus[slug]) return mergeFindings(rb.lgus[slug], rf);
       }
       // Fallback search across regions if needed
       if (overview) {
         for (const r of overview.regionsMeta) {
           const rb = await loadRegion(r.code);
-          if (rb && rb.lgus[slug]) return rb.lgus[slug];
+          if (rb && rb.lgus[slug]) {
+            const rf = await loadRegionFindings(r.code);
+            return mergeFindings(rb.lgus[slug], rf);
+          }
         }
       }
       return null;
     },
-    [loadRegion, overview]
+    [loadRegion, loadRegionFindings, overview]
   );
 
   const loadYear = useCallback(async (year: number): Promise<YearBundle | null> => {
