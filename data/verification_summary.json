@@ -1,10 +1,11 @@
 {
   "csv_exports": {
-    "lgus_enriched.csv": 4439,
+    "lgus_enriched.csv": 4621,
     "lgu_financial_profiles.csv": 41298,
     "lgu_historical_line_items.csv": 10695,
     "barangay_financial_profiles.csv": 25709,
-    "lgu_audit_opinions.csv": 14035
+    "lgu_audit_opinions.csv": 15761,
+    "lgu_audit_findings.csv": 40487
   },
   "v_lgu_yoy_financials_count": 41297,
   "coverage_by_year": [
@@ -16,7 +17,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 1749,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2003,
@@ -26,7 +28,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 1913,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2004,
@@ -36,7 +39,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 1800,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2005,
@@ -46,7 +50,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 1752,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2006,
@@ -56,7 +61,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 1706,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2007,
@@ -66,7 +72,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 1775,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2008,
@@ -76,7 +83,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 0,
       "historical_line_items": 0,
-      "audit_opinions": 160
+      "audit_opinions": 160,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2009,
@@ -86,7 +94,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 0,
       "historical_line_items": 0,
-      "audit_opinions": 160
+      "audit_opinions": 160,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2010,
@@ -96,7 +105,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1542,
       "historical_line_items": 0,
-      "audit_opinions": 186
+      "audit_opinions": 186,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2011,
@@ -106,7 +116,8 @@
       "other_lgu_types": 0,
       "barangay_aggregates": 1591,
       "historical_line_items": 0,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2012,
@@ -116,7 +127,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1480,
       "historical_line_items": 0,
-      "audit_opinions": 224
+      "audit_opinions": 224,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2013,
@@ -126,7 +138,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1633,
       "historical_line_items": 0,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2014,
@@ -136,7 +149,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1634,
       "historical_line_items": 0,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2015,
@@ -146,7 +160,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1627,
       "historical_line_items": 0,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2016,
@@ -156,7 +171,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1553,
       "historical_line_items": 0,
-      "audit_opinions": 0
+      "audit_opinions": 0,
+      "audit_findings": 0
     },
     {
       "fiscal_year": 2017,
@@ -166,7 +182,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1617,
       "historical_line_items": 0,
-      "audit_opinions": 0
+      "audit_opinions": 1684,
+      "audit_findings": 3830
     },
     {
       "fiscal_year": 2018,
@@ -176,7 +193,8 @@
       "other_lgu_types": 2,
       "barangay_aggregates": 1634,
       "historical_line_items": 0,
-      "audit_opinions": 1666
+      "audit_opinions": 1671,
+      "audit_findings": 4177
     },
     {
       "fiscal_year": 2019,
@@ -186,7 +204,8 @@
       "other_lgu_types": 4,
       "barangay_aggregates": 1634,
       "historical_line_items": 0,
-      "audit_opinions": 1456
+      "audit_opinions": 1479,
+      "audit_findings": 3616
     },
     {
       "fiscal_year": 2020,
@@ -196,7 +215,8 @@
       "other_lgu_types": 4,
       "barangay_aggregates": 1631,
       "historical_line_items": 0,
-      "audit_opinions": 1702
+      "audit_opinions": 1703,
+      "audit_findings": 4587
     },
     {
       "fiscal_year": 2021,
@@ -206,7 +226,8 @@
       "other_lgu_types": 5,
       "barangay_aggregates": 1636,
       "historical_line_items": 0,
-      "audit_opinions": 1690
+      "audit_opinions": 1699,
+      "audit_findings": 4490
     },
     {
       "fiscal_year": 2022,
@@ -216,7 +237,8 @@
       "other_lgu_types": 5,
       "barangay_aggregates": 1595,
       "historical_line_items": 0,
-      "audit_opinions": 1698
+      "audit_opinions": 1698,
+      "audit_findings": 4697
     },
     {
       "fiscal_year": 2023,
@@ -226,7 +248,8 @@
       "other_lgu_types": 4,
       "barangay_aggregates": 1625,
       "historical_line_items": 0,
-      "audit_opinions": 1684
+      "audit_opinions": 1684,
+      "audit_findings": 4852
     },
     {
       "fiscal_year": 2024,
@@ -236,7 +259,8 @@
       "other_lgu_types": 4,
       "barangay_aggregates": 1641,
       "historical_line_items": 0,
-      "audit_opinions": 1706
+      "audit_opinions": 1706,
+      "audit_findings": 5158
     },
     {
       "fiscal_year": 2025,
@@ -246,7 +270,8 @@
       "other_lgu_types": 4,
       "barangay_aggregates": 1636,
       "historical_line_items": 0,
-      "audit_opinions": 1703
+      "audit_opinions": 1707,
+      "audit_findings": 5080
     }
   ],
   "yoy_spot_check": {
@@ -571,27 +596,36 @@
       "Not Audited": 0
     },
     {
-      "fiscal_year": 2018,
-      "total": 1666,
-      "Unmodified": 121,
-      "Qualified": 1473,
+      "fiscal_year": 2017,
+      "total": 1684,
+      "Unmodified": 125,
+      "Qualified": 1505,
       "Adverse": 20,
-      "Disclaimer": 11,
-      "Not Audited": 41
+      "Disclaimer": 13,
+      "Not Audited": 21
+    },
+    {
+      "fiscal_year": 2018,
+      "total": 1671,
+      "Unmodified": 121,
+      "Qualified": 1476,
+      "Adverse": 20,
+      "Disclaimer": 12,
+      "Not Audited": 42
     },
     {
       "fiscal_year": 2019,
-      "total": 1456,
-      "Unmodified": 136,
-      "Qualified": 1278,
+      "total": 1479,
+      "Unmodified": 137,
+      "Qualified": 1300,
       "Adverse": 8,
       "Disclaimer": 10,
       "Not Audited": 24
     },
     {
       "fiscal_year": 2020,
-      "total": 1702,
-      "Unmodified": 135,
+      "total": 1703,
+      "Unmodified": 136,
       "Qualified": 1510,
       "Adverse": 9,
       "Disclaimer": 13,
@@ -599,12 +633,12 @@
     },
     {
       "fiscal_year": 2021,
-      "total": 1690,
-      "Unmodified": 179,
-      "Qualified": 1468,
+      "total": 1699,
+      "Unmodified": 180,
+      "Qualified": 1475,
       "Adverse": 9,
       "Disclaimer": 12,
-      "Not Audited": 22
+      "Not Audited": 23
     },
     {
       "fiscal_year": 2022,
@@ -635,9 +669,9 @@
     },
     {
       "fiscal_year": 2025,
-      "total": 1703,
+      "total": 1707,
       "Unmodified": 273,
-      "Qualified": 1395,
+      "Qualified": 1399,
       "Adverse": 4,
       "Disclaimer": 5,
       "Not Audited": 26

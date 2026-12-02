@@ -25,7 +25,171 @@ from typing import Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import parse_part3 as p3  # noqa: E402
 
-YEARS = list(range(2018, 2026))
+YEARS = list(range(2017, 2026))
+
+BULLET_RE = re.compile(r"^(?:[•\uf0b7\uf0a7\uf0a8]|-\s+)")
+AMOUNT_RE = re.compile(
+    r"(?:₱|PhP|Php|P)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(trillion|billion|million|thousand)?\b",
+    re.I,
+)
+MULT_MAP = {
+    "trillion": 1e12,
+    "billion": 1e9,
+    "million": 1e6,
+    "thousand": 1e3,
+}
+
+CATEGORY_RULES: List[Tuple[str, Tuple[str, ...]]] = [
+    ("Non-Submission of FS", (
+        "non-submission", "non submission", "failure to submit", "did not submit",
+        "not submitted", "no financial statement", "unsubmitted", "late submission",
+        "no fs", "non-preparation of financial statements",
+    )),
+    ("PPE & Land", (
+        "property, plant", "property plant", "ppe", "rpcppe", "semi-expendable",
+        "construction-in-progress", "construction in progress", "infrastructure asset",
+        "depreciation", "transfer certificate", "tct", "unserviceable propert",
+        "biological asset", "investment property", "land account", "public infrastructure",
+        "road network",
+    )),
+    ("Cash & Bank", (
+        "cash in bank", "cib", "bank reconciliation", "brs", "cash in vault",
+        "petty cash", "cashbook", "cash - local treasury", "cash–local treasury",
+        "cash – local treasury", "cash local treasury", "cash accounts",
+        "reconciling item", "staled check", "stale check",
+    )),
+    ("Advances & Liquidations", (
+        "cash advance", "advances to officers", "advances for operating",
+        "advances for payroll", "advances to special disbursing", "unliquidated",
+        "intelligence fund", "confidential fund",
+    )),
+    ("Inventories & Supplies", (
+        "inventory", "inventories", "supplies", "welfare goods", "drugs and medicines",
+        "stock card", "supplies ledger", "rpci", "ssmi",
+    )),
+    ("Receivables & Taxes", (
+        "receivable", "rpt", "set ", "special education tax", "real property tax",
+        "disallowance", "due from ngas", "due from lgus", "due from ngos",
+        "other receivables", "loans receivable", "taxpayers",
+    )),
+    ("Payables & Inter-Fund", (
+        "payable", "due to ", "reciprocal", "due from other funds", "due to other funds",
+        "liabilities", "loans payable", "gsis", "philhealth", "pag-ibig", "hdmf", "bir",
+        "withholding tax", "accounts payable", "inter-agency",
+    )),
+    ("Disbursements & Docs", (
+        "disbursement voucher", "dvs", " dv ", "unsupported", "lacking document",
+        "supporting document", "journal entry voucher", "jev", "liquidated",
+        "paid without", "vouchers",
+    )),
+    ("Trust & Special Funds", (
+        "trust fund", "ldrrmf", "bdrrmf", "drrm", "20% development fund", "20% df",
+        "special education fund", "sef", "gad", "gender and development",
+        "calamity fund", "quick response fund",
+    )),
+    ("Procurement & Projects", (
+        "procurement", "bidding", "ra 9184", "r.a. 9184", "contractor",
+        "liquidated damages", "unimplemented", "infrastructure project", "contract",
+        "retention money",
+    )),
+]
+
+
+def extract_max_amount_php(text: str) -> Optional[float]:
+    best: Optional[float] = None
+    for m in AMOUNT_RE.finditer(text):
+        num_str = m.group(1).replace(",", "")
+        try:
+            val = float(num_str)
+        except ValueError:
+            continue
+        mult_key = (m.group(2) or "").lower()
+        if mult_key in MULT_MAP:
+            val *= MULT_MAP[mult_key]
+        if best is None or val > best:
+            best = val
+    return round(best, 2) if best is not None else None
+
+
+def categorize_finding(text: str) -> str:
+    low = f" {text.lower()} "
+    for cat, keywords in CATEGORY_RULES:
+        if any(kw in low for kw in keywords):
+            return cat
+    return "Financial Reporting & Other"
+
+
+def clean_finding_text(lines: List[str]) -> str:
+    joined = " ".join(lines)
+    # Strip trailing "; and" / ";" / extra whitespace while preserving terminal period if helpful
+    joined = re.sub(r"\s+", " ", joined).strip()
+    joined = re.sub(r"^(?:[•\uf0b7\uf0a7\uf0a8]|-\s+)\s*", "", joined).strip()
+    joined = re.sub(r"[;,\s]+and\s*$", "", joined, flags=re.I).strip()
+    if joined.endswith(";"):
+        joined = joined[:-1].strip() + "."
+    return joined
+
+
+def extract_structured_findings(reason_lines: List[Tuple[int, str]], audit_opinion: str) -> List[dict]:
+    if not reason_lines:
+        return []
+    # Filter header/footer artifacts
+    cleaned_lines: List[Tuple[int, str]] = []
+    for pg, txt in reason_lines:
+        s = re.sub(r"\s+", " ", txt).strip()
+        if not s:
+            continue
+        u = s.upper()
+        if (
+            re.match(r"^\d{1,3}$", s)
+            or "TABLE OF CONTENTS" in u
+            or "REASONS FOR OPINION" in u
+            or "CONSOLIDATED SUMMARY OF AUDIT" in u
+            or u in ("OPINION", "AUDIT OPINION", "LGU", "PROVINCES", "CITIES", "MUNICIPALITIES")
+        ):
+            continue
+        cleaned_lines.append((pg, s))
+
+    if not cleaned_lines:
+        return []
+
+    groups: List[Tuple[int, List[str]]] = []
+    cur_pg = cleaned_lines[0][0]
+    cur_buf: List[str] = []
+
+    for pg, s in cleaned_lines:
+        is_bullet = bool(BULLET_RE.match(s))
+        if is_bullet:
+            if cur_buf:
+                groups.append((cur_pg, cur_buf))
+            cur_pg = pg
+            cur_buf = [s]
+        else:
+            if not cur_buf:
+                cur_pg = pg
+            cur_buf.append(s)
+
+    if cur_buf:
+        groups.append((cur_pg, cur_buf))
+
+    findings: List[dict] = []
+    for pg, buf in groups:
+        text = clean_finding_text(buf)
+        if not text:
+            continue
+        if len(text) < 12 and not any(k in text.lower() for k in ("no fs", "non-submission", "unsubmitted", "not submitted")):
+            continue
+        findings.append({
+            "finding_order": len(findings) + 1,
+            "category": categorize_finding(text),
+            "finding_text": text,
+            "amount_mentioned_php": extract_max_amount_php(text),
+            "source_page": pg,
+        })
+
+    if audit_opinion == "Unmodified" and not findings:
+        return []
+    return findings
 
 OPINION_RE = re.compile(
     r"^(Unqualified(?:\s*/\s*Unmodified|\s*/)?|"
@@ -178,21 +342,39 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
     last_op_col: int = 24
     seen_provinces: set = set()
 
-    # Flatten pages into (page_num, reas_col, raw_ln) for 1-step lookahead in Style A (2018/2021)
+    # Flatten pages into (page_num, page_reason_col, raw_ln) for column-aware opinion + reasons parsing
     flat_lines: List[Tuple[int, int, str]] = []
     for idx, pg_text in enumerate(pages):
         page_num = p_offset + idx
         if "TABLE OF CONTENTS" in pg_text.upper() or re.match(r"^\s*PART\s+I\s*$", pg_text.strip()):
             continue
-        reas_col = 48
-        for raw_ln in pg_text.splitlines():
+        reas_hdr = 48
+        op_hdr_end = 36
+        bullet_cols: List[int] = []
+        pg_lines = pg_text.splitlines()
+        for raw_ln in pg_lines:
             ri = raw_ln.find("Reasons")
-            if ri >= 25:
-                reas_col = ri
-                break
-        for raw_ln in pg_text.splitlines():
+            if ri >= 20:
+                reas_hdr = ri
+            oi = raw_ln.upper().find("OPINION")
+            if oi >= 10:
+                op_hdr_end = max(op_hdr_end, oi + len("OPINION"))
+            m_b = re.search(r"[•\uf0b7\uf0a7\uf0a8]", raw_ln)
+            if m_b and m_b.start() >= 18:
+                bullet_cols.append(m_b.start())
+
+        if bullet_cols:
+            min_b = min(bullet_cols)
+            if 18 <= min_b <= max(reas_hdr + 8, 60):
+                page_reason_col = min_b
+            else:
+                page_reason_col = max(24, min(reas_hdr, 52))
+        else:
+            page_reason_col = max(24, min(reas_hdr, op_hdr_end + 2, 52))
+
+        for raw_ln in pg_lines:
             if raw_ln.strip():
-                flat_lines.append((page_num, reas_col, raw_ln))
+                flat_lines.append((page_num, page_reason_col, raw_ln))
 
     def is_followed_by_tier_header(start_i: int) -> bool:
         for k in range(start_i + 1, min(len(flat_lines), start_i + 600)):
@@ -241,13 +423,28 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
             last_record = None
             continue
 
-        # Indented continuation lines in opinion column (e.g., 'Modified', 'Unmodified', 'Letter')
+        # Indented continuation lines in opinion column and/or right-side Reasons column
         if indent >= 15:
-            if last_record is not None and indent <= max(last_op_col + 12, 42):
-                mid = raw_ln[max(0, last_op_col - 4):reas_col].strip()
-                if mid in ("Modified", "Unmodified", "Qualified", "Letter", "of Opinion"):
-                    comb = f"{last_record['raw_opinion']} {mid}".strip()
+            if last_record is not None:
+                col_cut = max(
+                    15,
+                    (min(last_record["reason_col"], reas_col) - 2)
+                    if page_num == last_record["source_page"]
+                    else (reas_col - 2),
+                )
+                mid_start = max(0, last_op_col - 4)
+                mid_slice = raw_ln[mid_start:col_cut + 2].strip()
+                if mid_slice in ("Modified", "Unmodified", "Qualified", "Letter", "of Opinion", "Opinion"):
+                    comb = f"{last_record['raw_opinion']} {mid_slice}".strip()
                     last_record["audit_opinion"], last_record["raw_opinion"] = normalize_opinion_label(comb)
+                    token_pos = raw_ln.find(mid_slice, mid_start)
+                    tail = raw_ln[token_pos + len(mid_slice):].strip()
+                else:
+                    tail = raw_ln[col_cut:].strip()
+                    if not tail and indent >= max(col_cut - 4, 22):
+                        tail = raw_ln.strip()
+                if tail:
+                    last_record["reason_lines"].append((page_num, tail))
             continue
 
         # Parse LGU cell + Opinion cell WITHOUT collapsing multi-space column separators
@@ -383,6 +580,16 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                     canon_reg = "NIR"
 
             op_norm, op_raw = normalize_opinion_label(op_part)
+            reason_lines: List[Tuple[int, str]] = []
+            reason_col = reas_col
+            if op_col_pos is not None:
+                tail_start = op_col_pos + len(op_part)
+                raw_tail = raw_ln[tail_start:]
+                if raw_tail.strip():
+                    lead_spaces = len(raw_tail) - len(raw_tail.lstrip(" "))
+                    reason_col = max(18, tail_start + lead_spaces)
+                    reason_lines.append((page_num, raw_tail.strip()))
+
             rec = {
                 "fiscal_year": fy,
                 "lgu_type": row_tier,
@@ -395,6 +602,8 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                 "raw_opinion": op_raw,
                 "source_file": Path(member).name,
                 "source_page": page_num,
+                "reason_col": reason_col,
+                "reason_lines": reason_lines,
             }
             records.append(rec)
             last_record = rec
@@ -437,6 +646,10 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                     last_record["canonical_region_code"] = p3.resolve_canonical_region(
                         current_region, "province", "", p_comb
                     )
+                    rt_start = max(last_record["reason_col"] - 2, last_op_col + 8)
+                    rt = raw_ln[rt_start:].strip()
+                    if rt:
+                        last_record["reason_lines"].append((page_num, rt))
                     continue
                 if op_gap_empty or any(kw in lgu_cont.upper() for kw in COMP_UNIT_KEYWORDS):
                     last_record["raw_lgu_name"] = combined
@@ -449,6 +662,10 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                         last_record["province_name"] = p3.resolve_city_province(c_new, current_region, current_province)
                     elif last_record["lgu_type"] == "municipality":
                         last_record["canonical_name"] = p3.canonicalize_lgu_name(combined, "municipality", current_region)
+                    rt_start = max(last_record["reason_col"] - 2, last_op_col + 8)
+                    rt = raw_ln[rt_start:].strip()
+                    if rt:
+                        last_record["reason_lines"].append((page_num, rt))
                     continue
 
         # 3) Wrapped LGU name prefix BEFORE an opinion row (e.g., 'Pamantasan ng\nLungsod ng\nMaynila   Unmodified')
@@ -475,7 +692,7 @@ def canon_prov_in_nir(prov_name: str, canon_name: str) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Parse 2018-2025 Volume II Part I Audit Opinions")
+    parser = argparse.ArgumentParser(description="Parse 2017-2025 Volume II Part I Audit Opinions & Findings")
     parser.add_argument("--zip", default="COA_LGU_AFR_2002-2025.zip")
     parser.add_argument("--db", default="data/lgu_financials.sqlite")
     parser.add_argument("--out", default="data/audit_opinions_report.json")
@@ -483,6 +700,29 @@ def main() -> None:
 
     zip_path = Path(args.zip)
     conn = sqlite3.connect(args.db)
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS lgu_audit_findings (
+            finding_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fiscal_year INTEGER NOT NULL,
+            lgu_id INTEGER NOT NULL REFERENCES lgus(lgu_id),
+            lgu_type TEXT NOT NULL CHECK (lgu_type IN ('province', 'city', 'municipality', 'regional_gov', 'component_unit')),
+            canonical_region_code TEXT NOT NULL REFERENCES regions(region_code),
+            audit_opinion TEXT NOT NULL CHECK (audit_opinion IN ('Unmodified', 'Qualified', 'Adverse', 'Disclaimer', 'Not Audited')),
+            finding_order INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            finding_text TEXT NOT NULL,
+            amount_mentioned_php REAL,
+            source_file TEXT NOT NULL,
+            source_page INTEGER NOT NULL,
+            UNIQUE (fiscal_year, lgu_id, finding_order)
+        );
+        CREATE INDEX IF NOT EXISTS idx_audit_findings_lgu_year
+            ON lgu_audit_findings (lgu_id, fiscal_year);
+        CREATE INDEX IF NOT EXISTS idx_audit_findings_year_cat
+            ON lgu_audit_findings (fiscal_year, category);
+        """
+    )
     lgu_cache: Dict[Tuple[str, str, str], int] = {
         (r[1], r[2], r[3]): r[0]
         for r in conn.execute("SELECT lgu_id, lgu_type, province_name, canonical_name FROM lgus")
@@ -490,14 +730,17 @@ def main() -> None:
 
     report = []
     for fy in YEARS:
-        print(f"[{fy}] Parsing Volume II Part I Audit Opinions...", flush=True)
+        print(f"[{fy}] Parsing Volume II Part I Audit Opinions & Findings...", flush=True)
         conn.execute("DELETE FROM lgu_audit_opinions WHERE fiscal_year = ?", (fy,))
+        conn.execute("DELETE FROM lgu_audit_findings WHERE fiscal_year = ?", (fy,))
 
         recs = parse_year_opinions(zip_path, fy)
         inserted = 0
+        findings_inserted = 0
         collisions = []
         tier_counts = Counter()
         op_counts = Counter()
+        cat_counts = Counter()
 
         for r in recs:
             lgu_id = p3.get_or_create_lgu(
@@ -520,6 +763,32 @@ def main() -> None:
                 inserted += 1
                 tier_counts[r["lgu_type"]] += 1
                 op_counts[r["audit_opinion"]] += 1
+
+                findings = extract_structured_findings(r.get("reason_lines", []), r["audit_opinion"])
+                for f in findings:
+                    conn.execute(
+                        """
+                        INSERT INTO lgu_audit_findings (
+                            fiscal_year, lgu_id, lgu_type, canonical_region_code, audit_opinion,
+                            finding_order, category, finding_text, amount_mentioned_php, source_file, source_page
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            r["fiscal_year"],
+                            lgu_id,
+                            r["lgu_type"],
+                            r["canonical_region_code"],
+                            r["audit_opinion"],
+                            f["finding_order"],
+                            f["category"],
+                            f["finding_text"],
+                            f["amount_mentioned_php"],
+                            r["source_file"],
+                            f["source_page"],
+                        ),
+                    )
+                    findings_inserted += 1
+                    cat_counts[f["category"]] += 1
             except sqlite3.IntegrityError as exc:
                 collisions.append({
                     "fy": fy,
@@ -530,13 +799,18 @@ def main() -> None:
                     "err": str(exc),
                 })
 
-        print(f"       inserted={inserted}, tiers={dict(tier_counts)}, opinions={dict(op_counts)}, collisions={len(collisions)}", flush=True)
+        print(
+            f"       inserted={inserted}, findings={findings_inserted}, tiers={dict(tier_counts)}, opinions={dict(op_counts)}, collisions={len(collisions)}",
+            flush=True,
+        )
         report.append({
             "fiscal_year": fy,
             "parsed": len(recs),
             "inserted": inserted,
+            "findings_inserted": findings_inserted,
             "tiers": dict(tier_counts),
             "opinions": dict(op_counts),
+            "finding_categories": dict(cat_counts),
             "collision_count": len(collisions),
             "collisions_sample": collisions[:20],
         })

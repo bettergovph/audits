@@ -1,8 +1,100 @@
 [
   {
+    "fiscal_year": 2017,
+    "parsed": 1691,
+    "inserted": 1684,
+    "findings_inserted": 3830,
+    "tiers": {
+      "city": 160,
+      "component_unit": 3,
+      "municipality": 1462,
+      "province": 59
+    },
+    "opinions": {
+      "Qualified": 1505,
+      "Unmodified": 125,
+      "Adverse": 20,
+      "Not Audited": 21,
+      "Disclaimer": 13
+    },
+    "finding_categories": {
+      "Cash & Bank": 419,
+      "Non-Submission of FS": 286,
+      "PPE & Land": 1602,
+      "Inventories & Supplies": 178,
+      "Payables & Inter-Fund": 392,
+      "Advances & Liquidations": 215,
+      "Financial Reporting & Other": 258,
+      "Receivables & Taxes": 360,
+      "Disbursements & Docs": 23,
+      "Trust & Special Funds": 91,
+      "Procurement & Projects": 6
+    },
+    "collision_count": 7,
+    "collisions_sample": [
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Ilocos Sur",
+        "name": "Burgos",
+        "page": 48,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Ilocos Sur",
+        "name": "San Juan",
+        "page": 50,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Batangas",
+        "name": "Rosario",
+        "page": 152,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Occidental Mindoro",
+        "name": "Magsaysay",
+        "page": 223,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Occidental Mindoro",
+        "name": "Rizal",
+        "page": 223,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Occidental Mindoro",
+        "name": "Roxas",
+        "page": 224,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
+      {
+        "fy": 2017,
+        "type": "municipality",
+        "prov": "Agusan del Norte",
+        "name": "San Francisco",
+        "page": 462,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      }
+    ]
+  },
+  {
     "fiscal_year": 2018,
     "parsed": 1683,
     "inserted": 1671,
+    "findings_inserted": 4177,
     "tiers": {
       "city": 105,
       "component_unit": 3,
@@ -15,6 +107,19 @@
       "Adverse": 20,
       "Not Audited": 42,
       "Disclaimer": 12
+    },
+    "finding_categories": {
+      "PPE & Land": 1625,
+      "Payables & Inter-Fund": 573,
+      "Cash & Bank": 417,
+      "Inventories & Supplies": 189,
+      "Receivables & Taxes": 461,
+      "Financial Reporting & Other": 296,
+      "Advances & Liquidations": 221,
+      "Non-Submission of FS": 297,
+      "Disbursements & Docs": 17,
+      "Trust & Special Funds": 68,
+      "Procurement & Projects": 13
     },
     "collision_count": 12,
     "collisions_sample": [
@@ -120,6 +225,7 @@
     "fiscal_year": 2019,
     "parsed": 1479,
     "inserted": 1479,
+    "findings_inserted": 3616,
     "tiers": {
       "city": 133,
       "municipality": 1272,
@@ -133,6 +239,19 @@
       "Adverse": 8,
       "Disclaimer": 10
     },
+    "finding_categories": {
+      "PPE & Land": 1490,
+      "Non-Submission of FS": 251,
+      "Payables & Inter-Fund": 505,
+      "Cash & Bank": 321,
+      "Inventories & Supplies": 170,
+      "Receivables & Taxes": 426,
+      "Advances & Liquidations": 159,
+      "Financial Reporting & Other": 218,
+      "Trust & Special Funds": 58,
+      "Procurement & Projects": 9,
+      "Disbursements & Docs": 9
+    },
     "collision_count": 0,
     "collisions_sample": []
   },
@@ -140,6 +259,7 @@
     "fiscal_year": 2020,
     "parsed": 1703,
     "inserted": 1703,
+    "findings_inserted": 4587,
     "tiers": {
       "city": 146,
       "municipality": 1473,
@@ -153,6 +273,19 @@
       "Adverse": 9,
       "Disclaimer": 13
     },
+    "finding_categories": {
+      "Cash & Bank": 458,
+      "Non-Submission of FS": 288,
+      "PPE & Land": 1765,
+      "Advances & Liquidations": 131,
+      "Inventories & Supplies": 462,
+      "Financial Reporting & Other": 294,
+      "Payables & Inter-Fund": 649,
+      "Receivables & Taxes": 434,
+      "Disbursements & Docs": 17,
+      "Trust & Special Funds": 76,
+      "Procurement & Projects": 13
+    },
     "collision_count": 0,
     "collisions_sample": []
   },
@@ -160,6 +293,7 @@
     "fiscal_year": 2021,
     "parsed": 1709,
     "inserted": 1699,
+    "findings_inserted": 4490,
     "tiers": {
       "city": 162,
       "component_unit": 3,
@@ -167,11 +301,24 @@
       "province": 35
     },
     "opinions": {
-      "Qualified": 1476,
-      "Unmodified": 179,
+      "Qualified": 1475,
+      "Unmodified": 180,
       "Not Audited": 23,
       "Adverse": 9,
       "Disclaimer": 12
+    },
+    "finding_categories": {
+      "Cash & Bank": 463,
+      "Payables & Inter-Fund": 667,
+      "Advances & Liquidations": 161,
+      "PPE & Land": 1751,
+      "Financial Reporting & Other": 349,
+      "Receivables & Taxes": 391,
+      "Inventories & Supplies": 344,
+      "Procurement & Projects": 21,
+      "Non-Submission of FS": 243,
+      "Disbursements & Docs": 14,
+      "Trust & Special Funds": 86
     },
     "collision_count": 10,
     "collisions_sample": [
@@ -261,6 +408,7 @@
     "fiscal_year": 2022,
     "parsed": 1698,
     "inserted": 1698,
+    "findings_inserted": 4697,
     "tiers": {
       "city": 146,
       "component_unit": 4,
@@ -274,28 +422,63 @@
       "Adverse": 16,
       "Disclaimer": 5
     },
+    "finding_categories": {
+      "Cash & Bank": 442,
+      "PPE & Land": 1617,
+      "Receivables & Taxes": 626,
+      "Inventories & Supplies": 335,
+      "Financial Reporting & Other": 396,
+      "Payables & Inter-Fund": 766,
+      "Trust & Special Funds": 97,
+      "Non-Submission of FS": 232,
+      "Disbursements & Docs": 14,
+      "Advances & Liquidations": 152,
+      "Procurement & Projects": 20
+    },
     "collision_count": 0,
     "collisions_sample": []
   },
   {
     "fiscal_year": 2023,
     "parsed": 1686,
-    "inserted": 1685,
+    "inserted": 1684,
+    "findings_inserted": 4852,
     "tiers": {
       "city": 148,
-      "municipality": 1451,
+      "municipality": 1450,
       "component_unit": 4,
       "province": 82
     },
     "opinions": {
-      "Qualified": 1434,
+      "Qualified": 1433,
       "Unmodified": 221,
       "Not Audited": 13,
       "Adverse": 11,
       "Disclaimer": 6
     },
-    "collision_count": 1,
+    "finding_categories": {
+      "Cash & Bank": 530,
+      "Inventories & Supplies": 251,
+      "PPE & Land": 1853,
+      "Receivables & Taxes": 428,
+      "Payables & Inter-Fund": 855,
+      "Non-Submission of FS": 226,
+      "Trust & Special Funds": 132,
+      "Financial Reporting & Other": 379,
+      "Advances & Liquidations": 161,
+      "Disbursements & Docs": 9,
+      "Procurement & Projects": 28
+    },
+    "collision_count": 2,
     "collisions_sample": [
+      {
+        "fy": 2023,
+        "type": "municipality",
+        "prov": "Rizal",
+        "name": "Taytay",
+        "page": 184,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      },
       {
         "fy": 2023,
         "type": "city",
@@ -310,6 +493,7 @@
     "fiscal_year": 2024,
     "parsed": 1706,
     "inserted": 1706,
+    "findings_inserted": 5158,
     "tiers": {
       "city": 147,
       "municipality": 1473,
@@ -323,27 +507,63 @@
       "Adverse": 7,
       "Disclaimer": 9
     },
+    "finding_categories": {
+      "Non-Submission of FS": 208,
+      "Inventories & Supplies": 319,
+      "Receivables & Taxes": 462,
+      "Payables & Inter-Fund": 926,
+      "Cash & Bank": 463,
+      "PPE & Land": 2047,
+      "Advances & Liquidations": 149,
+      "Financial Reporting & Other": 478,
+      "Procurement & Projects": 25,
+      "Trust & Special Funds": 77,
+      "Disbursements & Docs": 4
+    },
     "collision_count": 0,
     "collisions_sample": []
   },
   {
     "fiscal_year": 2025,
     "parsed": 1708,
-    "inserted": 1708,
+    "inserted": 1707,
+    "findings_inserted": 5080,
     "tiers": {
       "city": 154,
-      "municipality": 1470,
+      "municipality": 1469,
       "component_unit": 4,
       "province": 80
     },
     "opinions": {
       "Unmodified": 273,
-      "Qualified": 1400,
+      "Qualified": 1399,
       "Not Audited": 26,
       "Adverse": 4,
       "Disclaimer": 5
     },
-    "collision_count": 0,
-    "collisions_sample": []
+    "finding_categories": {
+      "PPE & Land": 1978,
+      "Cash & Bank": 482,
+      "Payables & Inter-Fund": 997,
+      "Non-Submission of FS": 238,
+      "Receivables & Taxes": 419,
+      "Inventories & Supplies": 331,
+      "Financial Reporting & Other": 354,
+      "Advances & Liquidations": 139,
+      "Procurement & Projects": 35,
+      "Trust & Special Funds": 92,
+      "Disbursements & Docs": 15
+    },
+    "collision_count": 1,
+    "collisions_sample": [
+      {
+        "fy": 2025,
+        "type": "municipality",
+        "prov": "Rizal",
+        "name": "Taytay",
+        "page": 183,
+        "err": "UNIQUE constraint failed: lgu_audit_opinions.fiscal_year, lgu_audit_opinions.lgu_id"
+      }
+    ]
   }
 ]

@@ -219,6 +219,23 @@ CREATE TABLE IF NOT EXISTS lgu_audit_opinions (
     UNIQUE (fiscal_year, lgu_id)
 );
 
+-- 10. COA Audit Findings / Issues per LGU (from Volume II Part I "Reasons for Opinion other than Unmodified", CY 2017-2025)
+CREATE TABLE IF NOT EXISTS lgu_audit_findings (
+    finding_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fiscal_year INTEGER NOT NULL,
+    lgu_id INTEGER NOT NULL REFERENCES lgus(lgu_id),
+    lgu_type TEXT NOT NULL CHECK (lgu_type IN ('province', 'city', 'municipality', 'regional_gov', 'component_unit')),
+    canonical_region_code TEXT NOT NULL REFERENCES regions(region_code),
+    audit_opinion TEXT NOT NULL CHECK (audit_opinion IN ('Unmodified', 'Qualified', 'Adverse', 'Disclaimer', 'Not Audited')),
+    finding_order INTEGER NOT NULL,
+    category TEXT NOT NULL,
+    finding_text TEXT NOT NULL,
+    amount_mentioned_php REAL,
+    source_file TEXT NOT NULL,
+    source_page INTEGER NOT NULL,
+    UNIQUE (fiscal_year, lgu_id, finding_order)
+);
+
 -- Indexes for analytical queries
 CREATE INDEX IF NOT EXISTS idx_lgu_profiles_year_region_type
     ON lgu_financial_profiles (fiscal_year, canonical_region_code, lgu_type);
@@ -240,6 +257,12 @@ CREATE INDEX IF NOT EXISTS idx_hist_line_items_lgu_year
 
 CREATE INDEX IF NOT EXISTS idx_audit_opinions_year_region
     ON lgu_audit_opinions (fiscal_year, canonical_region_code, lgu_type, audit_opinion);
+
+CREATE INDEX IF NOT EXISTS idx_audit_findings_lgu_year
+    ON lgu_audit_findings (lgu_id, fiscal_year);
+
+CREATE INDEX IF NOT EXISTS idx_audit_findings_year_cat
+    ON lgu_audit_findings (fiscal_year, category);
 
 CREATE INDEX IF NOT EXISTS idx_lgus_psgc
     ON lgus (psgc_code);

@@ -107,6 +107,19 @@ def main() -> None:
         """,
         outdir / "lgu_audit_opinions.csv",
     )
+    exports["lgu_audit_findings.csv"] = export_query_to_csv(
+        conn,
+        """
+        SELECT af.finding_id, af.fiscal_year, af.lgu_id, af.lgu_type, l.canonical_name,
+               l.province_name, l.psgc_code, af.canonical_region_code, af.audit_opinion,
+               af.finding_order, af.category, af.finding_text, af.amount_mentioned_php,
+               af.source_file, af.source_page
+        FROM lgu_audit_findings af
+        JOIN lgus l ON l.lgu_id = af.lgu_id
+        ORDER BY af.fiscal_year, af.canonical_region_code, af.lgu_type, l.canonical_name, af.finding_order
+        """,
+        outdir / "lgu_audit_findings.csv",
+    )
 
     # Verification queries
     conn.row_factory = sqlite3.Row
@@ -126,6 +139,9 @@ def main() -> None:
         op_cnt = conn.execute(
             "SELECT COUNT(*) FROM lgu_audit_opinions WHERE fiscal_year=?", (fy,)
         ).fetchone()[0]
+        find_cnt = conn.execute(
+            "SELECT COUNT(*) FROM lgu_audit_findings WHERE fiscal_year=?", (fy,)
+        ).fetchone()[0]
         coverage.append({
             "fiscal_year": fy,
             "provinces": row_counts.get("province", 0),
@@ -135,6 +151,7 @@ def main() -> None:
             "barangay_aggregates": brgy_cnt,
             "historical_line_items": hist_cnt,
             "audit_opinions": op_cnt,
+            "audit_findings": find_cnt,
         })
 
     # 2. v_regional_yoy_financials spot check (NCR cities, R04A provinces, R07 municipalities across sample years)

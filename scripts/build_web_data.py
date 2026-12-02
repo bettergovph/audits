@@ -78,6 +78,7 @@ def main() -> None:
     out_dir = Path(args.out)
     (out_dir / "regions").mkdir(parents=True, exist_ok=True)
     (out_dir / "years").mkdir(parents=True, exist_ok=True)
+    (out_dir / "findings").mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(args.db)
     conn.row_factory = sqlite3.Row
@@ -352,6 +353,67 @@ def main() -> None:
                 "sourcePage": r["source_page"],
             }
 
+    # 5b. Load lgu_audit_findings (CY 2017-2025) grouped per region/slug/year
+    findings_by_region: Dict[str, Dict[str, Dict[str, List[dict]]]] = {
+        code: {} for code, *_ in CANONICAL_REGIONS
+    }
+    findings_cat_counts: Counter = Counter()
+    findings_year_counts: Counter = Counter()
+    findings_entity_keys: set = set()
+    findings_count_by_entity_year: Dict[Tuple[str, int], int] = defaultdict(int)
+    total_findings_count = 0
+
+    try:
+        find_rows = conn.execute(
+            """
+            SELECT fiscal_year, lgu_id, audit_opinion, finding_order, category,
+                   finding_text, amount_mentioned_php, source_page
+            FROM lgu_audit_findings
+            ORDER BY fiscal_year ASC, finding_order ASC
+            """
+        ).fetchall()
+    except sqlite3.OperationalError:
+        find_rows = []
+
+    for r in find_rows:
+        gkey = lgu_id_to_entity_key.get(r["lgu_id"])
+        if not gkey or gkey not in active_entities:
+            continue
+        ent = active_entities[gkey]
+        fy = int(r["fiscal_year"])
+        reg = ent["region"]
+        slug = ent["slug"]
+        if slug not in findings_by_region[reg]:
+            findings_by_region[reg][slug] = {}
+        fy_key = str(fy)
+        if fy_key not in findings_by_region[reg][slug]:
+            findings_by_region[reg][slug][fy_key] = []
+        findings_by_region[reg][slug][fy_key].append({
+            "cat": r["category"],
+            "text": r["finding_text"],
+            "amt": r2(r["amount_mentioned_php"]),
+            "pg": r["source_page"],
+        })
+        total_findings_count += 1
+        findings_cat_counts[r["category"]] += 1
+        findings_year_counts[fy] += 1
+        findings_entity_keys.add(gkey)
+        findings_count_by_entity_year[(gkey, fy)] += 1
+
+    findings_summary_payload = {
+        "totalFindings": total_findings_count,
+        "yearsCovered": sorted(findings_year_counts.keys()),
+        "lguCountWithFindings": len(findings_entity_keys),
+        "byCategory": [
+            {"category": cat, "count": cnt}
+            for cat, cnt in findings_cat_counts.most_common()
+        ],
+        "byYear": [
+            {"year": yr, "count": findings_year_counts[yr]}
+            for yr in sorted(findings_year_counts.keys())
+        ],
+    }
+
     # 6. Compute per-entity directory summaries, CAGRs, and SQL-backed national/regional rollups
     # Use SQL views directly on DB for exact 100% reconciliation with verification_summary.json!
     nat_rows = conn.execute(
@@ -507,6 +569,11 @@ def main() -> None:
 
         op_years = sorted(ent["opinions"].keys())
         latest_op = ent["opinions"][op_years[-1]]["opinion"] if op_years else None
+        latest_findings_cnt = (
+            0
+            if (not op_years or latest_op == "Unmodified")
+            else findings_count_by_entity_year.get((gkey, op_years[-1]), 0)
+        )
 
         pop24 = ent["pop2024"] or ent["pop2020"] or ent["pop2015"]
         if latest_yr >= 2023 and pop24 and pop24 >= 1000 and latest_assets and latest_assets > 0:
@@ -541,6 +608,7 @@ def main() -> None:
             latest_op,
             len(fins_sorted),
             cagr,
+            latest_findings_cnt,
         ])
 
         # Highlight pools
@@ -627,6 +695,7 @@ def main() -> None:
             for reg, *_ in CANONICAL_REGIONS
         },
         "opinionsByYear": [opinions_by_year_map[y] for y in sorted(opinions_by_year_map.keys())],
+        "findingsSummary": findings_summary_payload,
         "peerBenchmarks": peer_benchmarks,
         "highlights": {
             "topProvinces": sorted(top_candidates["province"], key=lambda x: x["assets"], reverse=True)[:10],
@@ -645,6 +714,7 @@ def main() -> None:
             "incomeClass", "cityClass", "islandGroup", "pop", "latestYear",
             "latestAssets", "latestLiabilities", "latestEquity", "latestRevenue",
             "latestExpenses", "latestSurplus", "latestOpinion", "yearsCount", "assetsCagr",
+            "latestFindingsCount",
         ], "rows": directory_rows}, separators=(",", ":")),
         encoding="utf-8",
     )
@@ -690,6 +760,9 @@ def main() -> None:
         }
         (out_dir / "regions" / f"{code}.json").write_text(
             json.dumps(reg_payload, separators=(",", ":")), encoding="utf-8"
+        )
+        (out_dir / "findings" / f"{code}.json").write_text(
+            json.dumps(findings_by_region.get(code, {}), separators=(",", ":")), encoding="utf-8"
         )
 
     # 9. Write 24 per-year JSON bundles
