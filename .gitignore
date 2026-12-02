@@ -1,0 +1,47 @@
+# -------------------------
+# Large Source Archives & Regenerated Artifacts (hosted on Cloudflare R2)
+# -------------------------
+COA_LGU_AFR_2002-2025.zip
+data/*.sqlite
+data/*.sqlite3
+data/*.csv
+
+# Keep web/public/data/*.json tracked for zero-setup contributor frontend dev
+
+# -------------------------
+# Node / React / Vite / Cloudflare
+# -------------------------
+web/node_modules/
+web/dist/
+web/.vite/
+node_modules/
+dist/
+build/
+.wrangler/
+*.local
+
+# Environment files
+.env
+.env.*
+!.env.example
+web/.env
+web/.env.*
+!web/.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -------------------------
+# Python & OS Junk
+# -------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+.DS_Store
+Thumbs.db
