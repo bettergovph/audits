@@ -2,7 +2,8 @@
 
 Open-source civic data pipeline, normalized SQLite/Cloudflare D1 schema, and interactive web explorer covering **24 years (CY 2002–2025)** of Philippine Local Government Unit (LGU) financial statements published by the Commission on Audit (COA).
 
-- **Web Explorer:** [`web/`](web/) (React 19 + TypeScript + Vite 7 + Recharts, styled in the BetterGov.ph editorial design system)
+- **Web Explorer & API Worker:** [`web/`](web/) (React 19 + TypeScript + Vite 7 + Recharts + Cloudflare Worker REST API & MCP Server, styled in the BetterGov.ph editorial design system)
+- **API & MCP Reference Docs:** `/docs` · **OpenAPI 3.1 Spec:** `/api/v1/openapi.json` · **MCP Endpoint:** `POST /mcp`
 - **Database Schema (SQLite / Cloudflare D1):** [`schema.sql`](schema.sql)
 - **Full Technical & Reconciliation Analysis:** [`ANALYSIS_AND_SCHEMA.md`](ANALYSIS_AND_SCHEMA.md)
 - **Open Data Archive (Cloudflare R2 Bucket):** `r2://lgu-audit` (`csv/`, `sqlite/`, `manifests/`)
@@ -41,12 +42,57 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Production build & Cloudflare Assets deployment:
+Production build, local Cloudflare Worker preview (SPA + REST API + MCP on port `5162`), and deployment:
 
 ```bash
 cd web
 VITE_R2_BASE_URL="https://lgu-audit-assets.bettergov.ph" pnpm run build
-npx wrangler deploy
+pnpm run dev:worker   # Runs Wrangler Worker locally (SPA + /api/v1/* + /mcp + /docs)
+pnpm run deploy       # Deploys Worker + static assets via wrangler deploy
+```
+
+---
+
+## Public REST API (`/api/v1`), OpenAPI & MCP Server (`/mcp`)
+
+A unified Cloudflare Worker ([`web/worker/`](web/worker/)) serves a read-only, CORS-enabled **REST API (`/api/v1/*`)**, an **OpenAPI 3.1 specification (`/api/v1/openapi.json`)**, an interactive **documentation page (`/docs`)**, and a **stateless Streamable HTTP MCP server (`POST /mcp`)** directly from the built static assets.
+
+### REST Endpoints
+
+| Endpoint | Description |
+| :--- | :--- |
+| `GET /api/v1` | API index and available endpoint templates |
+| `GET /api/v1/openapi.json` | Machine-readable OpenAPI 3.1.0 specification |
+| `GET /api/v1/overview` | National 24-year totals by tier, regional breakdown, audit summary, and peer benchmarks |
+| `GET /api/v1/lgus` | Search & filter 1,927 unified LGUs (`?q=`, `type=`, `region=`, `province=`, `income_class=`, `opinion=`, `sort=`, `limit=`, `offset=`) |
+| `GET /api/v1/lgus/:slug` | Full 24-year dossier, reconstructed FS, per-capita ratios, and 2002–2007 sub-accounts by slug or 10-digit PSGC code (`?year=`) |
+| `GET /api/v1/compare` | Side-by-side comparison of 2–5 LGUs (`?slugs=city-makati,city-cebu-cebu&year=2024&metric=assets`) |
+| `GET /api/v1/regions` | Summary statistics and 24-year time series across all 18 Philippine regions |
+| `GET /api/v1/regions/:code` | Single-region 24-year tier breakdown and constituent LGU roster (`NCR`, `CAR`, `R01`–`R13`, `NIR`, `BARMM`) |
+| `GET /api/v1/years` | Index of all 24 covered fiscal years (`2002`–`2025`) |
+| `GET /api/v1/years/:year` | Nationwide LGU & optional barangay aggregates snapshot for one fiscal year (`?type=`, `region=`, `q=`, `include_barangays=true`) |
+| `GET /api/v1/opinions` | COA audit opinion trajectory (`2008`–`2010`, `2012`, `2018`–`2025`) & filterable LGU opinion table |
+| `GET /api/v1/sources` | Accounting era methodology (`NGAS`, `PPSAS`, `IPSAS`), PSA PSGC coverage, and Cloudflare R2 archive links |
+
+### Stateless Streamable HTTP MCP Server (`POST /mcp`)
+
+Exposes **9 tools** (`search_lgus`, `get_lgu`, `compare_lgus`, `get_overview`, `get_regions`, `get_region`, `get_year_summary`, `get_audit_opinions`, `get_sources_and_r2`) over JSON-RPC 2.0:
+
+```bash
+claude mcp add --transport http ph-lgu-financials https://lgu-audit.bettergov.ph/mcp
+```
+
+Or configure any MCP-compatible client (Cursor, Windsurf, Claude Desktop):
+
+```json
+{
+  "mcpServers": {
+    "ph-lgu-financials": {
+      "type": "http",
+      "url": "https://lgu-audit.bettergov.ph/mcp"
+    }
+  }
+}
 ```
 
 ---
