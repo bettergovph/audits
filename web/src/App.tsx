@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
   Building2,
   Calendar,
+  ChevronDown,
   Code2,
   FileText,
   Info,
@@ -91,9 +92,12 @@ export default function App() {
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [ngaDepartments, setNgaDepartments] = useState<NgaDepartmentIndexEntry[]>([]);
   const [sourcesData, setSourcesData] = useState<SourcesMethodologyData | null>(null);
   const [loadingSources, setLoadingSources] = useState(true);
+  const aboutMenuRef = useRef<HTMLDivElement | null>(null);
+  const aboutHoverTimer = useRef<number | null>(null);
 
   const {
     overview,
@@ -113,6 +117,7 @@ export default function App() {
   const navigate = useCallback((next: AppRoute, replace = false) => {
     setMobileMenuOpen(false);
     setMobileSearchOpen(false);
+    setAboutOpen(false);
     setRoute(next);
     if (next.view === 'year') {
       setActiveYear(next.year);
@@ -150,6 +155,12 @@ export default function App() {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
         setMobileSearchOpen(false);
+        setAboutOpen(false);
+      }
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (aboutMenuRef.current && !aboutMenuRef.current.contains(e.target as Node)) {
+        setAboutOpen(false);
       }
     };
     const mq = window.matchMedia('(min-width: 901px)');
@@ -160,12 +171,30 @@ export default function App() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
     mq.addEventListener('change', onMqChange);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
       mq.removeEventListener('change', onMqChange);
+      if (aboutHoverTimer.current) {
+        window.clearTimeout(aboutHoverTimer.current);
+      }
     };
   }, []);
+
+  const handleAboutEnter = () => {
+    if (aboutHoverTimer.current) {
+      window.clearTimeout(aboutHoverTimer.current);
+      aboutHoverTimer.current = null;
+    }
+    setAboutOpen(true);
+  };
+
+  const handleAboutLeave = () => {
+    if (aboutHoverTimer.current) window.clearTimeout(aboutHoverTimer.current);
+    aboutHoverTimer.current = window.setTimeout(() => setAboutOpen(false), 140);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -443,7 +472,7 @@ export default function App() {
             </div>
           )}
 
-          {/* Primary Main Nav: National | LGU | Sources | Methodology | About */}
+          {/* Primary Main Nav: National | LGU | About (submenu: Sources, Methodology, API & MCP, About) */}
           <nav className="nav-tabs" aria-label="Main navigation">
             <button
               type="button"
@@ -461,34 +490,97 @@ export default function App() {
               <Building2 size={15} />
               LGU
             </button>
-            <button
-              type="button"
-              className={`nav-tab ${route.view === 'sources' ? 'active' : ''}`}
-              onClick={() => navigate({ view: 'sources' })}
+
+            <div
+              className="nav-dropdown"
+              ref={aboutMenuRef}
+              onMouseEnter={handleAboutEnter}
+              onMouseLeave={handleAboutLeave}
             >
-              <FileText size={15} />
-              Sources
-            </button>
-            <button
-              type="button"
-              className={`nav-tab ${route.view === 'methodology' ? 'active' : ''}`}
-              onClick={() => navigate({ view: 'methodology' })}
-            >
-              <BookOpen size={15} />
-              Methodology
-            </button>
-            <button
-              type="button"
-              className={`nav-tab ${route.view === 'about' ? 'active' : ''}`}
-              onClick={() => navigate({ view: 'about' })}
-            >
-              <Info size={15} />
-              About
-            </button>
-            <a className="nav-tab" href="/docs" style={{ textDecoration: 'none', marginLeft: 'auto' }}>
-              <Code2 size={15} />
-              API &amp; MCP
-            </a>
+              <button
+                type="button"
+                className={`nav-tab ${
+                  route.view === 'sources' || route.view === 'methodology' || route.view === 'about' || aboutOpen
+                    ? 'active'
+                    : ''
+                }`}
+                aria-haspopup="menu"
+                aria-expanded={aboutOpen}
+                onClick={() => setAboutOpen((v) => !v)}
+              >
+                <Info size={15} />
+                About
+                <ChevronDown
+                  size={13}
+                  style={{
+                    opacity: 0.75,
+                    transition: 'transform 0.15s',
+                    transform: aboutOpen ? 'rotate(180deg)' : 'none',
+                  }}
+                />
+              </button>
+
+              {aboutOpen && (
+                <div className="nav-dropdown-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`nav-dropdown-item ${route.view === 'sources' ? 'active' : ''}`}
+                    onClick={() => navigate({ view: 'sources' })}
+                  >
+                    <FileText size={15} className="nav-dropdown-icon" />
+                    <div>
+                      <div className="nav-dropdown-title">Data Sources</div>
+                      <div className="nav-dropdown-desc">
+                        {sourcesData?.summary.totalPdfs ?? 100} COA PDFs, SHA-256 checksums &amp; downloads
+                      </div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`nav-dropdown-item ${route.view === 'methodology' ? 'active' : ''}`}
+                    onClick={() => navigate({ view: 'methodology' })}
+                  >
+                    <BookOpen size={15} className="nav-dropdown-icon" />
+                    <div>
+                      <div className="nav-dropdown-title">Methodology</div>
+                      <div className="nav-dropdown-desc">
+                        Extraction pipeline, schema &amp; {sourcesData?.summary.totalChecks ?? 181} quality checks
+                      </div>
+                    </div>
+                  </button>
+                  <a
+                    href="/docs"
+                    role="menuitem"
+                    className="nav-dropdown-item"
+                    onClick={() => setAboutOpen(false)}
+                  >
+                    <Code2 size={15} className="nav-dropdown-icon" />
+                    <div>
+                      <div className="nav-dropdown-title">API &amp; MCP</div>
+                      <div className="nav-dropdown-desc">
+                        Public REST API (/api/v1) &amp; MCP server (/mcp)
+                      </div>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`nav-dropdown-item ${route.view === 'about' ? 'active' : ''}`}
+                    onClick={() => navigate({ view: 'about' })}
+                  >
+                    <Info size={15} className="nav-dropdown-icon" />
+                    <div>
+                      <div className="nav-dropdown-title">About</div>
+                      <div className="nav-dropdown-desc">
+                        About audits.bettergov.ph &amp; BetterGov.ph
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
           </nav>
         </div>
 
@@ -593,13 +685,14 @@ export default function App() {
                   );
                 })}
                 <div className="mobile-nav-divider" />
+                <div className="mobile-nav-group-label">About &amp; Documentation</div>
                 <button
                   type="button"
                   className={`mobile-nav-item ${route.view === 'sources' ? 'active' : ''}`}
                   onClick={() => navigate({ view: 'sources' })}
                 >
                   <FileText size={17} />
-                  <span>Sources &amp; Downloads</span>
+                  <span>Data Sources &amp; Downloads</span>
                 </button>
                 <button
                   type="button"
@@ -609,19 +702,18 @@ export default function App() {
                   <BookOpen size={17} />
                   <span>Methodology &amp; Quality Checks</span>
                 </button>
+                <a className="mobile-nav-item" href="/docs">
+                  <Code2 size={17} />
+                  <span>API &amp; MCP Docs</span>
+                </a>
                 <button
                   type="button"
                   className={`mobile-nav-item ${route.view === 'about' ? 'active' : ''}`}
                   onClick={() => navigate({ view: 'about' })}
                 >
                   <Info size={17} />
-                  <span>About</span>
+                  <span>About audits.bettergov.ph</span>
                 </button>
-                <div className="mobile-nav-divider" />
-                <a className="mobile-nav-item" href="/docs">
-                  <Code2 size={17} />
-                  <span>API &amp; MCP Docs</span>
-                </a>
                 <a className="mobile-nav-item" href="/api/v1/openapi.json">
                   <Code2 size={17} />
                   <span>OpenAPI 3.1 Spec</span>
