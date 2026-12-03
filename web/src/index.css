@@ -348,16 +348,17 @@ h4 {
   background: #ffffff;
 }
 
-/* Light Sticky Entity Title Bar (Department & LGU pages when scrolled past hero) */
+/* Hero-Blue Sticky Entity Title Bar (Department & LGU pages when scrolled past hero) */
 .sticky-entity-bar {
-  background: #ffffff;
-  border-top: 1px solid var(--ed-rule);
+  background: var(--ed-navy-2);
+  color: #ffffff;
+  border-top: 1px solid var(--ed-navy-ink);
 }
 
 .sticky-entity-inner {
   max-width: var(--container-page);
   margin: 0 auto;
-  padding: 9px 32px;
+  padding: 16px 32px;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -365,11 +366,11 @@ h4 {
 
 .sticky-entity-title {
   font-family: var(--font-display);
-  font-size: clamp(15px, 1.7vw, 19px);
+  font-size: clamp(20px, 2.4vw, 28px);
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  color: var(--ed-navy-ink);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2169,11 +2170,11 @@ table.fs-table tr.fs-total td {
     padding-right: 14px;
   }
   .sticky-entity-inner {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
   .sticky-entity-title {
-    font-size: 15px;
+    font-size: 18px;
   }
   .mobile-header-actions {
     display: flex;
