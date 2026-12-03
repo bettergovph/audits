@@ -1,8 +1,8 @@
 {
-  "name": "bettergov-lgu-financials",
+  "name": "bettergov-audits",
   "private": true,
   "version": "1.0.0",
-  "description": "BetterGov.ph explorer for 24 years of Commission on Audit (COA) Local Government Financial Statements (CY 2002–2025).",
+  "description": "BetterGov.ph Philippine Public Audits explorer — 29 years of COA National Government (CY 1997–2025) and 24 years of Local Government (CY 2002–2025) financial statements, audit opinions, and findings.",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -8,7 +8,7 @@ Enrich `lgus` table in SQLite with official PSA PSGC Q2 2024 metadata:
   - island_group (Luzon / Visayas / Mindanao)
   - pop_2015, pop_2020, pop_2024
 
-Reads local PSA Q2 2024 snapshots from /home/jason/projects/psa/data/classification/snapshots/.
+Reads local PSA Q2 2024 snapshots from the directory specified by PSA_SNAPSHOT_DIR.
 Writes match statistics and unmatched items to data/psgc_match_report.json.
 """
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -25,7 +26,12 @@ from typing import Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import parse_part3 as p3  # noqa: E402
 
-PSA_SNAPSHOT_DIR = Path("/home/jason/projects/psa/data/classification/snapshots")
+PSA_SNAPSHOT_DIR = Path(
+    os.environ.get(
+        "PSA_SNAPSHOT_DIR",
+        str(Path(__file__).resolve().parents[2] / "psa" / "data" / "classification" / "snapshots"),
+    )
+)
 PROV_FILE = PSA_SNAPSHOT_DIR / "a503d7a269da706ec9f87b95b38e60b3e18185dbed3d594bba7b351bd84de8ea.json"
 CITY_FILE = PSA_SNAPSHOT_DIR / "b5cf4a7401f77d204b1fac1b714a67dd9986c3b161a5dcb0a432c1044ceadb38.json"
 MUN_FILE = PSA_SNAPSHOT_DIR / "675dd0cfffceeb2f5f22fce9fca66d2c578823d4d7542dbd420dd0b7ab0b2429.json"

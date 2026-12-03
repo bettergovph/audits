@@ -10,8 +10,10 @@ Uploads:
   5. Audit & provenance manifests (data_sources_manifest.csv, cross_check_audit.csv, sources_methodology.json) -> manifests/<filename>
 
 Usage:
-  (set -a; source ~/.bettergov/.env; set +a; python3 scripts/upload_audits_to_r2.py)
-  (set -a; source ~/.bettergov/.env; set +a; python3 scripts/upload_audits_to_r2.py --manifests-only)
+  export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
+  python3 scripts/upload_audits_to_r2.py
+  python3 scripts/upload_audits_to_r2.py --manifests-only
+  python3 scripts/upload_audits_to_r2.py --data-only
 """
 
 from __future__ import annotations
@@ -101,7 +103,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not os.environ.get("CLOUDFLARE_API_TOKEN"):
-        print("ERROR: CLOUDFLARE_API_TOKEN is not set. Source ~/.bettergov/.env first.", file=sys.stderr)
+        print("ERROR: CLOUDFLARE_API_TOKEN is not set. Export CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID first.", file=sys.stderr)
         sys.exit(1)
 
     t0 = time.time()

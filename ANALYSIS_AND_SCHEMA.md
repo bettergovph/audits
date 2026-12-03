@@ -1,6 +1,6 @@
 # COA LGU Annual Financial Reports (2002–2025): Phase 2 Analysis, Schema & Data Warehouse
 
-This document analyzes the structure and evolution across all **24 years (CY 2002–2025)** of Commission on Audit (COA) Annual Financial Reports (`COA_LGU_AFR_2002-2025.zip`), defines the normalization rules required to build consistent year-on-year (YoY) regional and per-capita time series, and documents the SQLite / Cloudflare D1 schema ([schema.sql](file:///home/jason/projects/lgu-audit/schema.sql)), ingestion pipeline ([scripts/](file:///home/jason/projects/lgu-audit/scripts)), and PSA PSGC Q2 2024 enrichment.
+This document analyzes the structure and evolution across all **24 years (CY 2002–2025)** of Commission on Audit (COA) Annual Financial Reports (`COA_LGU_AFR_2002-2025.zip`), defines the normalization rules required to build consistent year-on-year (YoY) regional and per-capita time series, and documents the SQLite / Cloudflare D1 schema ([`schema.sql`](schema.sql)), ingestion pipeline ([`scripts/`](scripts/)), and PSA PSGC Q2 2024 enrichment.
 
 ---
 
@@ -69,7 +69,7 @@ Philippine regions shifted repeatedly over 2008–2025, and COA's PDFs also cont
 
 ## 3. Database Schema Overview (`schema.sql`)
 
-The schema in [schema.sql](file:///home/jason/projects/lgu-audit/schema.sql) is SQLite and Cloudflare D1 compatible:
+The schema in [`schema.sql`](schema.sql) is SQLite and Cloudflare D1 compatible:
 
 - **`source_reports`**: Provenance per PDF (`fiscal_year`, `filename`, `sha256`, `accounting_standard`, `reported_unit`, `scale_factor`, `profile_page_start`, `profile_page_end`).
 - **`regions`**: Seeded 18-region lookup (`NCR`, `CAR`, `R01`–`R13`, `NIR`, `BARMM`, plus historical `R04` and `ARMM`).
@@ -125,15 +125,15 @@ LIMIT 10;
 
 ## 4. Pipeline, Verification & Reconciliation Results
 
-The complete Phase 2 pipeline builds [data/lgu_financials.sqlite](file:///home/jason/projects/lgu-audit/data/lgu_financials.sqlite) and exports CSVs via:
-1. [scripts/parse_part3.py](file:///home/jason/projects/lgu-audit/scripts/parse_part3.py) — Part III/IV tables (2008–2025) & schema initialization (`data/parse_audit_report.json`).
-2. [scripts/parse_2002_2007.py](file:///home/jason/projects/lgu-audit/scripts/parse_2002_2007.py) — 2002–2007 Aggregate BS, I&E, and Cash Flow schedules (`data/audit_2002_2007.json`).
-3. [scripts/parse_excerpts_2008_2012.py](file:///home/jason/projects/lgu-audit/scripts/parse_excerpts_2008_2012.py) — Section 6 Excerpts for 2008–2010 & 2012 Provinces/Cities and audit opinions (`data/audit_excerpts_2008_2012.json`).
-4. [scripts/clean_lgu_names.py](file:///home/jason/projects/lgu-audit/scripts/clean_lgu_names.py) — Header-bleed prefix stripping, 2008–2012 inline unsubmitted/total row cleanup, and orphan pruning.
-5. [scripts/enrich_psgc.py](file:///home/jason/projects/lgu-audit/scripts/enrich_psgc.py) — PSA PSGC Q2 2024 enrichment from `/home/jason/projects/psa/data/classification/snapshots/` (`data/psgc_match_report.json`).
-6. [scripts/parse_audit_opinions.py](file:///home/jason/projects/lgu-audit/scripts/parse_audit_opinions.py) — 2018–2025 `Volume_II.pdf` Part I Consolidated Summary of Audit Opinions (`data/audit_opinions_report.json`).
-7. [scripts/export_and_verify.py](file:///home/jason/projects/lgu-audit/scripts/export_and_verify.py) — Master CSV exports and full 24-year SQL verification (`data/verification_summary.json`).
-8. [scripts/build_web_data.py](file:///home/jason/projects/lgu-audit/scripts/build_web_data.py) — Pre-aggregated JSON bundle builder for `web/public/data/`.
+The complete Phase 2 pipeline builds [`data/lgu_financials.sqlite`](data/lgu_financials.sqlite) and exports CSVs via:
+1. [`scripts/parse_part3.py`](scripts/parse_part3.py) — Part III/IV tables (2008–2025) & schema initialization (`data/parse_audit_report.json`).
+2. [`scripts/parse_2002_2007.py`](scripts/parse_2002_2007.py) — 2002–2007 Aggregate BS, I&E, and Cash Flow schedules (`data/audit_2002_2007.json`).
+3. [`scripts/parse_excerpts_2008_2012.py`](scripts/parse_excerpts_2008_2012.py) — Section 6 Excerpts for 2008–2010 & 2012 Provinces/Cities and audit opinions (`data/audit_excerpts_2008_2012.json`).
+4. [`scripts/clean_lgu_names.py`](scripts/clean_lgu_names.py) — Header-bleed prefix stripping, 2008–2012 inline unsubmitted/total row cleanup, and orphan pruning.
+5. [`scripts/enrich_psgc.py`](scripts/enrich_psgc.py) — PSA PSGC Q2 2024 enrichment from `$PSA_SNAPSHOT_DIR` (`data/psgc_match_report.json`).
+6. [`scripts/parse_audit_opinions.py`](scripts/parse_audit_opinions.py) — 2018–2025 `Volume_II.pdf` Part I Consolidated Summary of Audit Opinions (`data/audit_opinions_report.json`).
+7. [`scripts/export_and_verify.py`](scripts/export_and_verify.py) — Master CSV exports and full 24-year SQL verification (`data/verification_summary.json`).
+8. [`scripts/build_web_data.py`](scripts/build_web_data.py) — Pre-aggregated JSON bundle builder for `web/public/data/`.
 
 ### 4.1 Complete 24-Year Coverage Table (CY 2002–2025)
 
@@ -180,11 +180,12 @@ The complete Phase 2 pipeline builds [data/lgu_financials.sqlite](file:///home/j
   - Active PSA Municipalities: **1,491 / 1,493 (99.9%)** (`2,971 / 4,025` total DB municipality rows; `1,527 / 1,545` distinct FY 2022–2025 municipalities).
 - **Audit Opinions (`lgu_audit_opinions`, 14,035 rows)**: Unmodified opinions among LGUs more than doubled from **121** (CY 2018) to **273** (CY 2025), while Qualified opinions remained the majority (`1,278–1,510`/year in 2018–2025).
 - **Exported Master CSVs**:
-  - [data/lgus_enriched.csv](file:///home/jason/projects/lgu-audit/data/lgus_enriched.csv) (`4,439` rows)
-  - [data/lgu_financial_profiles.csv](file:///home/jason/projects/lgu-audit/data/lgu_financial_profiles.csv) (`41,298` rows)
-  - [data/lgu_historical_line_items.csv](file:///home/jason/projects/lgu-audit/data/lgu_historical_line_items.csv) (`10,695` rows)
-  - [data/barangay_financial_profiles.csv](file:///home/jason/projects/lgu-audit/data/barangay_financial_profiles.csv) (`25,709` rows)
-  - [data/lgu_audit_opinions.csv](file:///home/jason/projects/lgu-audit/data/lgu_audit_opinions.csv) (`14,035` rows)
+  - `data/lgus_enriched.csv` (`4,621` rows)
+  - `data/lgu_financial_profiles.csv` (`41,298` rows)
+  - `data/lgu_historical_line_items.csv` (`10,695` rows)
+  - `data/barangay_financial_profiles.csv` (`25,706` rows)
+  - `data/lgu_audit_opinions.csv` (`15,761` rows)
+  - `data/lgu_audit_findings.csv` (`40,487` rows)
 
 ---
 

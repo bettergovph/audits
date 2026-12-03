@@ -14,8 +14,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator
 
-ZIP_PATH = Path("/home/jason/projects/lgu-audit/COA_NGA_AFR_1997-2025.zip")
-SCHEMA_PATH = Path("/home/jason/projects/lgu-audit/schema_nga.sql")
+ROOT = Path(__file__).resolve().parents[2]
+ZIP_PATH = ROOT / "COA_NGA_AFR_1997-2025.zip"
+SCHEMA_PATH = ROOT / "schema_nga.sql"
 NUMERIC_TOKEN_RE = re.compile(r"^[\(\)\d,\.\-]+$")
 
 # Canonical Department / Constitutional Office definitions (modern + historical)

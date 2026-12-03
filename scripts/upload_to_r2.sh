@@ -2,14 +2,14 @@
 # Upload normalized COA LGU CSVs, SQLite database, and audit JSON manifests to Cloudflare R2.
 #
 # Usage:
-#   set -a; source ~/.bettergov/.env; set +a
-#   R2_BUCKET="lgu-audit" ./scripts/upload_to_r2.sh [--include-archive]
+#   export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
+#   R2_BUCKET="audits" ./scripts/upload_to_r2.sh [--include-archive]
 #
 # Requires: npx wrangler (with CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID in env)
 
 set -euo pipefail
 
-R2_BUCKET="${R2_BUCKET:-lgu-audit}"
+R2_BUCKET="${R2_BUCKET:-audits}"
 R2_PREFIX="${R2_PREFIX:-}"
 INCLUDE_ARCHIVE=false
 if [[ "${1:-}" == "--include-archive" ]]; then

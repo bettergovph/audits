@@ -6,7 +6,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-ROOT = Path("/home/jason/projects/lgu-audit")
+ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "data" / "nga_2025_prototype.sqlite"
 RECON_PATH = ROOT / "data" / "nga_2025" / "reconciliation_report.json"
 OUT_PATH = ROOT / "web" / "public" / "data" / "nga" / "years" / "2025.json"
