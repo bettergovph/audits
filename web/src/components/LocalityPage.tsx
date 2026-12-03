@@ -36,7 +36,6 @@ import {
   fmtPct,
   fmtPhpCompact,
   fmtPhpStatement,
-  fmtTierLabel,
   opinionBadgeClass,
 } from '../utils/format';
 import { LocalitySearch } from './LocalitySearch';
@@ -48,7 +47,6 @@ interface Props {
   directory: DirectoryEntry[];
   loadLguDossier: (slug: string) => Promise<LguDossier | null>;
   onBack: () => void;
-  onOpenRegion: (code: string) => void;
 }
 
 export function LocalityPage({
@@ -58,7 +56,6 @@ export function LocalityPage({
   directory,
   loadLguDossier,
   onBack,
-  onOpenRegion,
 }: Props) {
   const [dossier, setDossier] = useState<LguDossier | null>(null);
   const [peerDossier, setPeerDossier] = useState<LguDossier | null>(null);
@@ -302,73 +299,6 @@ export function LocalityPage({
 
   return (
     <div>
-      {/* Top Breadcrumb & Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 13 }}>
-          <button type="button" className="btn" onClick={onBack}>
-            <ArrowLeft size={14} /> Overview
-          </button>
-          <span style={{ color: 'var(--ed-ink-4)' }}>/</span>
-          <button
-            type="button"
-            className="btn"
-            style={{ borderColor: 'var(--ed-rule-strong)', color: 'var(--ed-ink-2)' }}
-            onClick={() => onOpenRegion(meta.region)}
-          >
-            {meta.region}
-          </button>
-          {meta.province && (
-            <>
-              <span style={{ color: 'var(--ed-ink-4)' }}>/</span>
-              <span style={{ color: 'var(--ed-ink-2)', fontWeight: 500 }}>{meta.province}</span>
-            </>
-          )}
-        </div>
-
-        <button type="button" className="btn btn-primary" onClick={handleExportCsv}>
-          <Download size={14} /> Download 24-Yr CSV
-        </button>
-      </div>
-
-      {/* Locality Masthead Card */}
-      <div className="ed-masthead" data-entity-hero="lgu" style={{ marginBottom: 24 }}>
-        <div className="ed-masthead-inner locality-masthead-inner">
-          <div className="ed-masthead-meta" style={{ marginBottom: 14, paddingBottom: 10 }}>
-            <span>
-              {fmtTierLabel(meta.type)} · {meta.region}
-              {meta.islandGroup ? ` · ${meta.islandGroup}` : ''}
-            </span>
-            <span>
-              {meta.psgc ? `PSGC ${meta.psgc}` : 'Historical Entity'}
-              {meta.incomeClass ? ` · ${meta.incomeClass} Income Class` : ''}
-              {meta.cityClass ? ` · ${meta.cityClass}` : ''}
-            </span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 18, flexWrap: 'wrap' }}>
-            <div>
-              <h1 className="ed-masthead-title" style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>
-                {meta.type === 'province' ? `Province of ${meta.name}` : meta.name}
-              </h1>
-              <p className="ed-masthead-lede" style={{ fontSize: 14, marginTop: 8 }}>
-                {meta.province ? `${meta.province}, ` : ''}
-                {meta.region} · Financial reports across <strong>{financials.length} fiscal years</strong> ({derived.firstFin?.fy}–{derived.latestFin?.fy}).{' '}
-                {derived.pop ? `2024 Census Reference Population: ${fmtInt(derived.pop)}.` : ''}
-              </p>
-            </div>
-            {derived.latestOp && (
-              <div className="locality-opinion-box">
-                <div className="eyebrow" style={{ fontSize: 9.5, marginBottom: 4 }}>
-                  Latest COA Audit Opinion (CY {derived.latestOp.fy})
-                </div>
-                <span className={opinionBadgeClass(derived.latestOp.opinion)}>
-                  {derived.latestOp.opinion}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Citizen Health Cards (Understanding Your Locality vs Peer Median) */}
       <div className="kpi-grid">
         <div className="kpi-card">
@@ -1215,6 +1145,9 @@ export function LocalityPage({
             <h3 className="card-title">Complete Historical Financial Ledger (CY {derived.firstFin?.fy}–{derived.latestFin?.fy})</h3>
             <p className="card-subtitle">Click any row to open that year&rsquo;s full reconstructed statements above.</p>
           </div>
+          <button type="button" className="btn btn-primary" onClick={handleExportCsv}>
+            <Download size={14} /> Download 24-Yr CSV
+          </button>
         </div>
         <div className="table-wrap">
           <table className="data-table">

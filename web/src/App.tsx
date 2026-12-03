@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLguData } from './hooks/useLguData';
-import { fmtInt } from './utils/format';
+import { fmtInt, fmtTierLabel } from './utils/format';
 import {
   parseRoute,
   routeToPath,
@@ -1061,6 +1061,51 @@ export default function App() {
         </section>
       )}
 
+      {route.view === 'lgu' && (
+        <section className="ed-masthead" data-entity-hero="lgu">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>
+                {activeLguEntry
+                  ? [
+                      fmtTierLabel(activeLguEntry.type),
+                      activeLguEntry.province || null,
+                      activeLguEntry.region,
+                      activeLguEntry.psgc ? `PSGC ${activeLguEntry.psgc}` : 'Historical Entity',
+                      `${activeLguEntry.yearsCount} Fiscal Years`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : `Local Government Unit · ${route.slug}`}
+              </span>
+            </div>
+            <h1 className="ed-masthead-title">
+              {activeLguEntry
+                ? activeLguEntry.type === 'province'
+                  ? `Province of ${activeLguEntry.name}`
+                  : activeLguEntry.name
+                : route.slug}
+            </h1>
+            <p className="ed-masthead-lede">
+              Longitudinal balance sheets, income &amp; expenses, cash flows, barangay aggregates, and COA audit
+              oversight for{' '}
+              <strong>
+                {activeLguEntry
+                  ? activeLguEntry.type === 'province'
+                    ? `Province of ${activeLguEntry.name}`
+                    : activeLguEntry.name
+                  : route.slug}
+              </strong>
+              {activeLguEntry?.province ? `, ${activeLguEntry.province}` : ''}
+              {activeLguEntry?.region ? ` (${activeLguEntry.region})` : ''}
+              {activeLguEntry?.pop ? ` · 2024 Pop. ${fmtInt(activeLguEntry.pop)}` : ''}
+              {activeLguEntry?.latestOpinion ? ` · Latest Opinion: ${activeLguEntry.latestOpinion}` : ''}.
+            </p>
+          </div>
+        </section>
+      )}
+
       {route.view === 'sources' && (
         <section className="ed-masthead">
           <div className="ed-masthead-inner">
@@ -1230,7 +1275,6 @@ export default function App() {
                     directory={directory}
                     loadLguDossier={loadLguDossier}
                     onBack={() => navigate({ view: 'overview' })}
-                    onOpenRegion={openRegion}
                   />
                 )}
 
