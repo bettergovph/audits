@@ -331,7 +331,7 @@ export function LocalityPage({
       </div>
 
       {/* Locality Masthead Card */}
-      <div className="ed-masthead" style={{ marginBottom: 24 }}>
+      <div className="ed-masthead" data-entity-hero="lgu" style={{ marginBottom: 24 }}>
         <div className="ed-masthead-inner locality-masthead-inner">
           <div className="ed-masthead-meta" style={{ marginBottom: 14, paddingBottom: 10 }}>
             <span>

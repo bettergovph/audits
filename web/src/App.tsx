@@ -242,6 +242,51 @@ export default function App() {
     return ngaDepartments.find((d) => d.slug === route.slug);
   }, [route, ngaDepartments]);
 
+  const stickyEntityTitle = useMemo(() => {
+    if (route.view === 'nga-department') {
+      return activeNgaDeptEntry?.name ?? route.slug.toUpperCase();
+    }
+    if (route.view === 'lgu' && activeLguEntry) {
+      return activeLguEntry.type === 'province'
+        ? `Province of ${activeLguEntry.name}`
+        : activeLguEntry.name;
+    }
+    return null;
+  }, [route, activeNgaDeptEntry, activeLguEntry]);
+
+  const headerRef = useRef<HTMLElement | null>(null);
+  const stickyEntityBarRef = useRef<HTMLDivElement | null>(null);
+  const [showStickyEntityTitle, setShowStickyEntityTitle] = useState(false);
+
+  useEffect(() => {
+    if (!stickyEntityTitle) {
+      setShowStickyEntityTitle(false);
+      return;
+    }
+
+    const updateSticky = () => {
+      const heroTitle = document.querySelector('[data-entity-hero] h1');
+      const headerEl = headerRef.current;
+      if (!heroTitle || !headerEl) {
+        setShowStickyEntityTitle(false);
+        return;
+      }
+      const stickyHeight = stickyEntityBarRef.current?.offsetHeight ?? 0;
+      const baseHeaderBottom = headerEl.getBoundingClientRect().bottom - stickyHeight;
+      setShowStickyEntityTitle(heroTitle.getBoundingClientRect().bottom <= baseHeaderBottom);
+    };
+
+    updateSticky();
+    const rafId = window.requestAnimationFrame(updateSticky);
+    window.addEventListener('scroll', updateSticky, { passive: true });
+    window.addEventListener('resize', updateSticky);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', updateSticky);
+      window.removeEventListener('resize', updateSticky);
+    };
+  }, [stickyEntityTitle, route]);
+
   useEffect(() => {
     updateDocumentMeta(
       route,
@@ -387,7 +432,7 @@ export default function App() {
       </div>
 
       {/* Sticky Header */}
-      <header className="app-header">
+      <header className="app-header" ref={headerRef}>
         <div className="header-inner">
           <div className="header-top">
             <button
@@ -669,6 +714,14 @@ export default function App() {
                       );
                     })}
               </div>
+            </div>
+          </div>
+        )}
+
+        {stickyEntityTitle && showStickyEntityTitle && (
+          <div className="sticky-entity-bar" ref={stickyEntityBarRef}>
+            <div className="sticky-entity-inner">
+              <span className="sticky-entity-title">{stickyEntityTitle}</span>
             </div>
           </div>
         )}
@@ -985,7 +1038,7 @@ export default function App() {
       )}
 
       {route.view === 'nga-department' && (
-        <section className="ed-masthead">
+        <section className="ed-masthead" data-entity-hero="nga-department">
           <div className="ed-masthead-inner">
             <div className="ed-masthead-meta">
               <span>Republic of the Philippines · Commission on Audit Archive</span>
