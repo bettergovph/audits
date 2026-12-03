@@ -704,3 +704,101 @@ export interface NgaDepartmentDossier {
     }
   >;
 }
+
+export interface SourceDocumentSpotCheck {
+  kind: 'record' | 'structure' | 'scanned_errata';
+  verified: boolean;
+  checkedPage: number;
+  table: string | null;
+  anchorLabel: string | null;
+  matchedKeyword: string | null;
+  matchedAmount: string | null;
+}
+
+export interface SourceDocumentEntry {
+  id: string;
+  scope: 'NGA' | 'LGU';
+  year: number;
+  volume: string;
+  filename: string;
+  zipMember: string;
+  title: string;
+  accountingStandard: string;
+  coaUrl: string;
+  pages: number;
+  sizeBytes: number;
+  sizeLabel: string;
+  sha256: string;
+  extractionMethod: string;
+  spotCheck: SourceDocumentSpotCheck;
+}
+
+export interface AuditCheckRow {
+  scope: 'NGA' | 'LGU';
+  year: number;
+  category: string;
+  check: string;
+  leftLabel: string;
+  leftValue: number | string;
+  rightLabel: string;
+  rightValue: number | string;
+  valueKind: 'php' | 'count' | 'pct' | 'text';
+  diffText: string;
+  status: 'EXACT' | 'EXPLAINED' | 'WARN';
+  note: string;
+}
+
+export interface CsvExportAuditRow {
+  scope: 'NGA' | 'LGU';
+  filename: string;
+  relPath: string;
+  table: string;
+  csvRows: number;
+  dbRows: number;
+  cidErrors: number;
+  sizeBytes: number;
+  sizeLabel: string;
+}
+
+export interface DownloadAssetEntry {
+  name: string;
+  description: string;
+  localUrl?: string;
+  sizeLabel: string;
+  countLabel: string;
+}
+
+export interface SourcesMethodologyData {
+  generatedAt: string;
+  gitCommit: string;
+  coaPortalUrl: string;
+  summary: {
+    totalPdfs: number;
+    ngaPdfs: number;
+    lguPdfs: number;
+    ngaYearsSpan: string;
+    lguYearsSpan: string;
+    totalPdfPages: number;
+    totalPdfBytes: number;
+    totalPdfSizeLabel: string;
+    totalCsvFiles: number;
+    totalCsvRows: number;
+    totalCidErrors: number;
+    totalChecks: number;
+    checksExact: number;
+    checksExplained: number;
+    checksWarn: number;
+    spotChecksPassed: number;
+    recordSpotChecksPassed: number;
+    recordSpotChecksTotal: number;
+    webBundleCount: number;
+  };
+  documents: SourceDocumentEntry[];
+  checks: AuditCheckRow[];
+  csvExports: CsvExportAuditRow[];
+  downloads: {
+    ngaWebJson: DownloadAssetEntry[];
+    lguWebJson: DownloadAssetEntry[];
+    warehouses: DownloadAssetEntry[];
+  };
+}

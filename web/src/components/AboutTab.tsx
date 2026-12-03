@@ -9,24 +9,7 @@ interface Props {
 export function AboutTab({ onOpenNational, onOpenLgu, onOpenMethodology }: Props) {
   return (
     <div>
-      <section className="ed-masthead" style={{ marginTop: 22 }}>
-        <div className="ed-masthead-inner">
-          <div className="ed-masthead-meta">
-            <span>audits.bettergov.ph · Open Civic Public Finance Archive</span>
-            <span>National (1997–2025) &amp; Local (2002–2025)</span>
-          </div>
-          <h1 className="ed-masthead-title">
-            About the Philippine Public Audits Explorer
-          </h1>
-          <p className="ed-masthead-lede">
-            An open-data civic initiative by BetterGov.ph making nearly three decades of Commission on Audit (COA)
-            Annual Financial Reports searchable, downloadable, and machine-readable across both National Government
-            Agencies (NGAs) and Local Government Units (LGUs).
-          </p>
-        </div>
-      </section>
-
-      <div className="grid-2" style={{ marginTop: 22 }}>
+      <div className="grid-2">
         <div className="card">
           <div className="card-header">
             <h2 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

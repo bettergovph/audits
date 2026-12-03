@@ -5,6 +5,7 @@ import {
   Building2,
   Calendar,
   Code2,
+  FileText,
   Info,
   Landmark,
   MapPin,
@@ -23,13 +24,14 @@ import {
 } from './utils/router';
 import { LocalitySearch } from './components/LocalitySearch';
 import { DepartmentSearch } from './components/DepartmentSearch';
-import type { NgaDepartmentIndexEntry } from './types';
+import type { NgaDepartmentIndexEntry, SourcesMethodologyData } from './types';
 import { OverviewTab } from './components/OverviewTab';
 import { LocalityPage } from './components/LocalityPage';
 import { DirectoryTab } from './components/DirectoryTab';
 import { RegionsTab } from './components/RegionsTab';
 import { YearView } from './components/YearView';
 import { OpinionsTab } from './components/OpinionsTab';
+import { SourcesTab } from './components/SourcesTab';
 import { MethodologyTab } from './components/MethodologyTab';
 import { AboutTab } from './components/AboutTab';
 import { NgaOverviewPage } from './components/NgaOverviewPage';
@@ -90,6 +92,8 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [ngaDepartments, setNgaDepartments] = useState<NgaDepartmentIndexEntry[]>([]);
+  const [sourcesData, setSourcesData] = useState<SourcesMethodologyData | null>(null);
+  const [loadingSources, setLoadingSources] = useState(true);
 
   const {
     overview,
@@ -103,6 +107,7 @@ export default function App() {
     loadNgaDepartments,
     loadNgaDepartmentDossier,
     loadNgaYear,
+    loadSourcesMethodology,
   } = useLguData();
 
   const navigate = useCallback((next: AppRoute, replace = false) => {
@@ -178,6 +183,24 @@ export default function App() {
     };
   }, [loadNgaDepartments]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingSources(true);
+    loadSourcesMethodology()
+      .then((res) => {
+        if (!cancelled) {
+          setSourcesData(res);
+          setLoadingSources(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingSources(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadSourcesMethodology]);
+
   const activeLguEntry = useMemo(() => {
     if (route.view !== 'lgu') return undefined;
     return directory.find((d) => d.slug === route.slug);
@@ -251,7 +274,11 @@ export default function App() {
     route.view === 'nga-departments' ||
     route.view === 'nga-department' ||
     route.view === 'nga-year';
-  const isLguScope = !isNgaScope && route.view !== 'methodology' && route.view !== 'about';
+  const isLguScope =
+    !isNgaScope &&
+    route.view !== 'sources' &&
+    route.view !== 'methodology' &&
+    route.view !== 'about';
 
   const activeLguSubTabId = useMemo(() => {
     if (route.view === 'region') return 'regions';
@@ -310,7 +337,7 @@ export default function App() {
             <span>
               {isNgaScope
                 ? 'Commission on Audit (COA) Annual Financial Reports — National Government Agencies (CY 1997–2025)'
-                : route.view === 'methodology' || route.view === 'about'
+                : route.view === 'sources' || route.view === 'methodology' || route.view === 'about'
                 ? 'Commission on Audit (COA) Open Public Finance Archive — National & Local Governments'
                 : 'Commission on Audit (COA) Annual Financial Reports — Local Government Units (CY 2002–2025)'}
             </span>
@@ -318,6 +345,8 @@ export default function App() {
           <span className="mono" style={{ fontSize: 11, opacity: 0.9 }}>
             {isNgaScope
               ? '29 Fiscal Years · CY 1997–2025 Archive'
+              : route.view === 'sources' || route.view === 'methodology' || route.view === 'about'
+              ? `${sourcesData?.summary.totalPdfs ?? 100} Official PDFs · ${sourcesData?.summary.totalChecks ?? 181} Quality Checks`
               : overview
               ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years`
               : 'Loading archive...'}
@@ -414,7 +443,7 @@ export default function App() {
             </div>
           )}
 
-          {/* Primary Main Nav: National | LGU | Methodology | About */}
+          {/* Primary Main Nav: National | LGU | Sources | Methodology | About */}
           <nav className="nav-tabs" aria-label="Main navigation">
             <button
               type="button"
@@ -431,6 +460,14 @@ export default function App() {
             >
               <Building2 size={15} />
               LGU
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${route.view === 'sources' ? 'active' : ''}`}
+              onClick={() => navigate({ view: 'sources' })}
+            >
+              <FileText size={15} />
+              Sources
             </button>
             <button
               type="button"
@@ -558,11 +595,19 @@ export default function App() {
                 <div className="mobile-nav-divider" />
                 <button
                   type="button"
+                  className={`mobile-nav-item ${route.view === 'sources' ? 'active' : ''}`}
+                  onClick={() => navigate({ view: 'sources' })}
+                >
+                  <FileText size={17} />
+                  <span>Sources &amp; Downloads</span>
+                </button>
+                <button
+                  type="button"
                   className={`mobile-nav-item ${route.view === 'methodology' ? 'active' : ''}`}
                   onClick={() => navigate({ view: 'methodology' })}
                 >
                   <BookOpen size={17} />
-                  <span>Methodology</span>
+                  <span>Methodology &amp; Quality Checks</span>
                 </button>
                 <button
                   type="button"
@@ -758,6 +803,71 @@ export default function App() {
         </section>
       )}
 
+      {route.view === 'sources' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>
+                {sourcesData
+                  ? `${sourcesData.summary.totalPdfs} Published PDFs · ${sourcesData.summary.totalPdfSizeLabel} · SHA-256 Verified`
+                  : 'CY 1997–2025 · Official COA Source Documents'}
+              </span>
+            </div>
+            <h1 className="ed-masthead-title">
+              Data Sources &amp; Downloads
+            </h1>
+            <p className="ed-masthead-lede">
+              Every official National Government (CY 1997–2025) and Local Government (CY 2002–2025) Commission on Audit
+              Annual Financial Report PDF behind this portal, complete with SHA-256 checksums, page spot-checks, and
+              open JSON &amp; CSV exports.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {route.view === 'methodology' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>
+                {sourcesData
+                  ? `${sourcesData.summary.totalChecks} Automated Cross-Checks · ${sourcesData.summary.checksExact} Exact · ${sourcesData.summary.checksWarn} Warnings`
+                  : 'Extraction, Normalization & Quality Audit'}
+              </span>
+            </div>
+            <h1 className="ed-masthead-title">
+              Methodology &amp; Quality Checks
+            </h1>
+            <p className="ed-masthead-lede">
+              How financial tables and audit findings were extracted across Pre-NGAS, NGAS, PPSAS, and IPSAS regimes,
+              and how {sourcesData?.summary.totalChecks ?? 181} automated cross-checks prove provenance and arithmetic
+              integrity across all {sourcesData?.summary.totalPdfs ?? 100} source PDFs.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {route.view === 'about' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>audits.bettergov.ph · Open Civic Public Finance Archive</span>
+              <span>National (1997–2025) &amp; Local (2002–2025)</span>
+            </div>
+            <h1 className="ed-masthead-title">
+              About the Philippine Public Audits Explorer
+            </h1>
+            <p className="ed-masthead-lede">
+              An open-data civic initiative by BetterGov.ph making nearly three decades of Commission on Audit (COA)
+              Annual Financial Reports searchable, downloadable, and machine-readable across both National Government
+              Agencies (NGAs) and Local Government Units (LGUs).
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* Main Content */}
       <main className="app-main">
         {route.view === 'nga-overview' ? (
@@ -789,8 +899,22 @@ export default function App() {
             onOpenDepartment={(slug, yr) => navigate({ view: 'nga-department', slug, year: yr })}
             onSwitchToLgu={() => navigate({ view: 'overview' })}
           />
+        ) : route.view === 'sources' ? (
+          <SourcesTab
+            data={sourcesData}
+            loading={loadingSources}
+            onOpenNgaYear={(yr) => navigate({ view: 'nga-year', year: yr })}
+            onOpenLguYear={(yr) => openYear(yr)}
+            onOpenMethodology={() => navigate({ view: 'methodology' })}
+          />
         ) : route.view === 'methodology' ? (
-          <MethodologyTab />
+          <MethodologyTab
+            data={sourcesData}
+            loading={loadingSources}
+            onOpenSources={() => navigate({ view: 'sources' })}
+            onOpenNgaYear={(yr) => navigate({ view: 'nga-year', year: yr })}
+            onOpenLguYear={(yr) => openYear(yr)}
+          />
         ) : route.view === 'about' ? (
           <AboutTab
             onOpenNational={() => navigate({ view: 'nga-overview' })}
@@ -900,7 +1024,8 @@ export default function App() {
               <div className="eyebrow" style={{ color: 'rgba(255,255,255,0.65)', marginBottom: 10 }}>
                 Documentation &amp; Data
               </div>
-              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>Methodology &amp; Standards</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'sources' })}>Data Sources &amp; Checksums</button>
+              <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'methodology' })}>Methodology &amp; Quality Checks</button>
               <button type="button" className="ed-footer-link" onClick={() => navigate({ view: 'about' })}>About audits.bettergov.ph</button>
               <button type="button" className="ed-footer-link" onClick={() => openYear(2025)}>Latest LGU Report: CY 2025</button>
               <a className="ed-footer-link" href="/docs">REST API &amp; MCP Server (/docs)</a>

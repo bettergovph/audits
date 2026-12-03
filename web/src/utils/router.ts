@@ -6,6 +6,7 @@ export type AppRoute =
   | { view: 'region'; code: string }
   | { view: 'year'; year: number }
   | { view: 'opinions' }
+  | { view: 'sources' }
   | { view: 'methodology' }
   | { view: 'about' }
   | { view: 'nga-overview' }
@@ -26,6 +27,7 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
   if (clean === '/lgus' || clean === '/directory') return { view: 'directory' };
   if (clean === '/regions') return { view: 'regions' };
   if (clean === '/opinions') return { view: 'opinions' };
+  if (clean === '/sources') return { view: 'sources' };
   if (clean === '/methodology') return { view: 'methodology' };
   if (clean === '/about') return { view: 'about' };
 
@@ -94,6 +96,8 @@ export function routeToPath(route: AppRoute): string {
       return `/year/${route.year}`;
     case 'opinions':
       return '/opinions';
+    case 'sources':
+      return '/sources';
     case 'methodology':
       return '/methodology';
     case 'about':
@@ -133,8 +137,11 @@ export function updateDocumentMeta(route: AppRoute, lguTitle?: string, deptTitle
     case 'opinions':
       title = 'COA LGU Audit Opinions (2008–2025) · audits.bettergov.ph';
       break;
+    case 'sources':
+      title = 'Data Sources & Downloads · audits.bettergov.ph';
+      break;
     case 'methodology':
-      title = 'Methodology & Accounting Standards · audits.bettergov.ph';
+      title = 'Methodology & Quality Checks · audits.bettergov.ph';
       break;
     case 'about':
       title = 'About · audits.bettergov.ph';

@@ -11,6 +11,7 @@ import type {
   OverviewData,
   RegionBundle,
   RegionFindingsBundle,
+  SourcesMethodologyData,
   YearBarangayRow,
   YearBundle,
   YearLguRow,
@@ -105,6 +106,7 @@ export function useLguData() {
   const ngaDepartmentsCache = useRef<NgaDepartmentIndexData | null>(null);
   const ngaDeptDossierCache = useRef<Map<string, NgaDepartmentDossier>>(new Map());
   const ngaYearCache = useRef<Map<number, NgaYearBundle>>(new Map());
+  const sourcesMethodologyCache = useRef<SourcesMethodologyData | null>(null);
   const slugIndexRef = useRef<Map<string, DirectoryEntry>>(new Map());
 
   useEffect(() => {
@@ -253,6 +255,15 @@ export function useLguData() {
     return bundle;
   }, []);
 
+  const loadSourcesMethodology = useCallback(async (): Promise<SourcesMethodologyData | null> => {
+    if (sourcesMethodologyCache.current) return sourcesMethodologyCache.current;
+    const res = await fetch('/data/sources_methodology.json');
+    if (!res.ok) return null;
+    const data: SourcesMethodologyData = await res.json();
+    sourcesMethodologyCache.current = data;
+    return data;
+  }, []);
+
   return {
     overview,
     directory,
@@ -265,5 +276,6 @@ export function useLguData() {
     loadNgaDepartments,
     loadNgaDepartmentDossier,
     loadNgaYear,
+    loadSourcesMethodology,
   };
 }

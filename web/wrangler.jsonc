@@ -24,7 +24,9 @@
       "/regions/*",
       "/year/*",
       "/opinions",
+      "/sources",
       "/methodology",
+      "/about",
       "/nga",
       "/nga/*"
     ]
