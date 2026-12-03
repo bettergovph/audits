@@ -9,6 +9,8 @@ data/*.csv
 data/nga_2025/
 data/nga_all/
 data/nga_years/
+data/source_pdfs/
+data/sources_methodology.json
 
 # Keep web/public/data/*.json tracked for zero-setup contributor frontend dev
 

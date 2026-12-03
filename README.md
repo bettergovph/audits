@@ -210,6 +210,22 @@ Regenerates `data/data_sources_manifest.csv`, `data/cross_check_audit.csv`, and 
 python3 scripts/build_sources_audit.py
 ```
 
+### 4. Hugging Face Dataset Preparation & Upload
+
+Uses [`uv`](https://docs.astral.sh/uv/) inline script dependencies (PEP 723, no manual virtualenv setup required):
+
+```bash
+# Stage 21 strongly-typed ZSTD Parquet tables, 100 SHA-256-verified COA PDFs,
+# 2 SQLite warehouses, manifests, and Hugging Face Dataset Card in dist/huggingface/
+uv run scripts/prepare_huggingface.py
+
+# Dry-run preflight (verifies HF_TOKEN / org permissions and prints staged totals)
+HF_TOKEN=... uv run scripts/upload_to_huggingface.py --dry-run
+
+# Live upload (all artifacts, or --parquet-only / --skip-pdfs / --skip-sqlite)
+HF_TOKEN=... uv run scripts/upload_to_huggingface.py --repo-id bettergovph/coa-audits
+```
+
 ---
 
 ## Repository Layout
@@ -220,8 +236,10 @@ python3 scripts/build_sources_audit.py
 ├── schema_nga.sql             # NGA SQLite / D1 schema (CY 1997–2025)
 ├── ANALYSIS_AND_SCHEMA.md     # Historical COA eras, normalization rules & schema docs
 ├── scripts/
-│   ├── download_datasets.py   # Contributor dataset downloader from audits-assets.bettergov.ph
-│   ├── build_sources_audit.py # 235-check QA cross-check ledger & PDF spot-check generator
+│   ├── download_datasets.py     # Contributor dataset downloader from audits-assets.bettergov.ph
+│   ├── prepare_huggingface.py   # Stages Parquet + PDFs + SQLite + Dataset Card in dist/huggingface/
+│   ├── upload_to_huggingface.py # Uploads staged dataset bundle (with --dry-run preflight) to HF Hub
+│   ├── build_sources_audit.py   # 235-check QA cross-check ledger & PDF spot-check generator
 │   ├── remediate_lgu_qa.py    # Idempotent LGU data QA remediation
 │   ├── remediate_nga_qa.py    # Idempotent NGA data QA remediation
 │   ├── parse_*.py             # LGU PDF parsers (2002–2025), PSGC enrichment & web JSON builders
