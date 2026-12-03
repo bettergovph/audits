@@ -5,6 +5,7 @@ bundles in web/public/data/nga/years/{year}.json and web/public/data/nga/overvie
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sqlite3
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from scripts.nga.common import SCHEMA_PATH, EntityRegistry
+from scripts.remediate_nga_qa import apply_all_remediations
 
 YEARS_DIR = ROOT / "data" / "nga_years"
 OUT_DB = ROOT / "data" / "nga_financials.sqlite"
@@ -782,17 +784,17 @@ def build_year_bundle(conn: sqlite3.Connection, year: int, available_years: list
         (year,),
     ).fetchone()
 
-    assets_tot = _pick_metric(fs_rec.get("total_assets_php", {}), sum_fs[0])
-    liab_tot = _pick_metric(fs_rec.get("total_liabilities_php", {}), sum_fs[1])
-    net_tot = _pick_metric(fs_rec.get("net_assets_equity_php", {}), sum_fs[2], allow_neg=True)
+    assets_tot = float(sum_fs[0]) if (year >= 2014 and sum_fs[0] is not None) else _pick_metric(fs_rec.get("total_assets_php", {}), sum_fs[0])
+    liab_tot = float(sum_fs[1]) if (year >= 2014 and sum_fs[1] is not None) else _pick_metric(fs_rec.get("total_liabilities_php", {}), sum_fs[1])
+    net_tot = float(sum_fs[2]) if (year >= 2014 and sum_fs[2] is not None) else _pick_metric(fs_rec.get("net_assets_equity_php", {}), sum_fs[2], allow_neg=True)
     if net_tot == 0.0 and assets_tot and liab_tot:
         net_tot = assets_tot - liab_tot
-    rev_tot = _pick_metric(fs_rec.get("total_revenue_php", {}), sum_fs[3])
-    exp_tot = _pick_metric(fs_rec.get("total_operating_expenses_php", {}), sum_fs[4])
-    surplus_tot = _pick_metric(fs_rec.get("surplus_deficit_php", {}), sum_fs[5], allow_neg=True)
+    rev_tot = float(sum_fs[3]) if (year >= 2014 and sum_fs[3] is not None) else _pick_metric(fs_rec.get("total_revenue_php", {}), sum_fs[3])
+    exp_tot = float(sum_fs[4]) if (year >= 2014 and sum_fs[4] is not None) else _pick_metric(fs_rec.get("total_operating_expenses_php", {}), sum_fs[4])
+    surplus_tot = float(sum_fs[5]) if (year >= 2014 and sum_fs[5] is not None) else _pick_metric(fs_rec.get("surplus_deficit_php", {}), sum_fs[5], allow_neg=True)
     if surplus_tot == 0.0 and rev_tot and exp_tot:
         surplus_tot = rev_tot - exp_tot
-    cash_end_tot = _pick_metric(fs_rec.get("cash_ending_php", {}), sum_fs[6])
+    cash_end_tot = float(sum_fs[6]) if (year >= 2014 and sum_fs[6] is not None) else _pick_metric(fs_rec.get("cash_ending_php", {}), sum_fs[6])
 
     sum_saa = conn.execute(
         """SELECT SUM(appropriations_total_php), SUM(allotments_total_php), SUM(obligations_total_php),
@@ -963,6 +965,10 @@ def build_year_bundle(conn: sqlite3.Connection, year: int, available_years: list
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Merge NGA year DBs, run QA remediation, export CSVs & build web JSON")
+    parser.add_argument("--skip-merge", action="store_true", help="Skip re-merging per-year DBs and use existing data/nga_financials.sqlite")
+    args = parser.parse_args()
+
     years = sorted(
         [int(p.stem) for p in YEARS_DIR.glob("*.sqlite") if p.stem.isdigit()],
         reverse=True,
@@ -970,8 +976,22 @@ def main() -> None:
     if not years:
         raise RuntimeError(f"No per-year SQLite files found in {YEARS_DIR}")
 
-    print(f"Merging {len(years)} years ({min(years)}-{max(years)}) into {OUT_DB}...")
-    conn = merge_year_databases(years)
+    if args.skip_merge:
+        if not OUT_DB.exists():
+            raise RuntimeError(f"--skip-merge requested but {OUT_DB} does not exist")
+        print(f"Opening existing {OUT_DB} (--skip-merge)...")
+        conn = sqlite3.connect(str(OUT_DB))
+        conn.row_factory = sqlite3.Row
+    else:
+        print(f"Merging {len(years)} years ({min(years)}-{max(years)}) into {OUT_DB}...")
+        conn = merge_year_databases(years)
+
+    print("Applying NGA QA remediations...")
+    rem = apply_all_remediations(conn)
+    for k, v in rem.items():
+        if v:
+            print(f"  [remediated] {k}: {v}")
+
     print("Exporting consolidated CSVs...")
     export_all_csvs(conn)
 

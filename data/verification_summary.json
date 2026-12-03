@@ -3,7 +3,7 @@
     "lgus_enriched.csv": 4621,
     "lgu_financial_profiles.csv": 41298,
     "lgu_historical_line_items.csv": 10695,
-    "barangay_financial_profiles.csv": 25709,
+    "barangay_financial_profiles.csv": 25706,
     "lgu_audit_opinions.csv": 15761,
     "lgu_audit_findings.csv": 40487
   },
@@ -125,7 +125,7 @@
       "cities": 143,
       "municipalities": 1459,
       "other_lgu_types": 2,
-      "barangay_aggregates": 1480,
+      "barangay_aggregates": 1477,
       "historical_line_items": 0,
       "audit_opinions": 224,
       "audit_findings": 0

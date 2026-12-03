@@ -96,6 +96,7 @@ def upload_zip_pdf(zip_path: Path, member: str, r2_key: str) -> tuple[str, int, 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Upload COA NGA & LGU audit assets to Cloudflare R2")
     parser.add_argument("--manifests-only", action="store_true", help="Upload only the manifests/* files")
+    parser.add_argument("--data-only", action="store_true", help="Upload SQLite DBs, CSV exports, and manifests/* (skip unchanged source PDFs)")
     parser.add_argument("--workers", type=int, default=6, help="Concurrent upload workers (default: 6)")
     args = parser.parse_args()
 
@@ -107,16 +108,17 @@ def main() -> None:
     tasks: list[tuple[str, tuple]] = []
 
     if not args.manifests_only:
-        for scope, zpath in (("nga", NGA_ZIP), ("lgu", LGU_ZIP)):
-            with zipfile.ZipFile(zpath) as zf:
-                members = sorted(
-                    i.filename
-                    for i in zf.infolist()
-                    if i.filename.lower().endswith(".pdf") and "__MACOSX" not in i.filename
-                )
-            for m in members:
-                fname = Path(m).name
-                tasks.append(("zip", (zpath, m, f"pdfs/{scope}/{fname}")))
+        if not args.data_only:
+            for scope, zpath in (("nga", NGA_ZIP), ("lgu", LGU_ZIP)):
+                with zipfile.ZipFile(zpath) as zf:
+                    members = sorted(
+                        i.filename
+                        for i in zf.infolist()
+                        if i.filename.lower().endswith(".pdf") and "__MACOSX" not in i.filename
+                    )
+                for m in members:
+                    fname = Path(m).name
+                    tasks.append(("zip", (zpath, m, f"pdfs/{scope}/{fname}")))
 
         for db_name in ("nga_financials.sqlite", "lgu_financials.sqlite"):
             p = ROOT / "data" / db_name
