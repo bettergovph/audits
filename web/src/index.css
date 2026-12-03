@@ -2097,11 +2097,44 @@ table.fs-table tr.fs-total td {
   }
 }
 
+/* Mobile Scope Switcher (visible <= 900px so Home/National/LGU are always visible) */
+.mobile-scope-bar {
+  display: none;
+  background: var(--ed-paper-2);
+  border-top: 1px solid var(--ed-rule);
+  padding: 0 14px;
+  gap: 4px;
+}
+
+.mobile-scope-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ed-ink-2);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.mobile-scope-btn.active {
+  color: var(--ed-navy);
+  border-bottom-color: var(--ed-navy);
+  background: #ffffff;
+}
+
 @media (max-width: 900px) {
   .ed-beta-bar,
   .header-controls,
   .nav-tabs {
     display: none;
+  }
+  .mobile-scope-bar {
+    display: flex;
   }
   .subnav-inner {
     padding: 0 14px;

@@ -1,4 +1,5 @@
 export type AppRoute =
+  | { view: 'home' }
   | { view: 'overview' }
   | { view: 'directory' }
   | { view: 'lgu'; slug: string; year?: number }
@@ -23,7 +24,8 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
   const yrParam = params.get('fy');
   const parsedYr = yrParam && /^(199[7-9]|200\d|201\d|202[0-5])$/.test(yrParam) ? Number(yrParam) : undefined;
 
-  if (clean === '/') return { view: 'overview' };
+  if (clean === '/') return { view: 'home' };
+  if (clean === '/local' || clean === '/lgu') return { view: 'overview' };
   if (clean === '/lgus' || clean === '/directory') return { view: 'directory' };
   if (clean === '/regions') return { view: 'regions' };
   if (clean === '/opinions') return { view: 'opinions' };
@@ -77,13 +79,15 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
     return { view: 'nga-year', year: 2025 };
   }
 
-  return { view: 'overview' };
+  return { view: 'home' };
 }
 
 export function routeToPath(route: AppRoute): string {
   switch (route.view) {
-    case 'overview':
+    case 'home':
       return '/';
+    case 'overview':
+      return '/local';
     case 'directory':
       return '/lgus';
     case 'lgu':
@@ -117,6 +121,12 @@ export function updateDocumentMeta(route: AppRoute, lguTitle?: string, deptTitle
   if (typeof document === 'undefined') return;
   let title = 'audits.bettergov.ph · Philippine Public Audits Explorer (National & Local)';
   switch (route.view) {
+    case 'home':
+      title = 'audits.bettergov.ph · Philippine Public Audits (National & Local)';
+      break;
+    case 'overview':
+      title = 'Local Government Financial Reports (CY 2002–2025) · audits.bettergov.ph';
+      break;
     case 'lgu':
       title = lguTitle
         ? `${lguTitle} Financial Statements (2002–2025) · audits.bettergov.ph`

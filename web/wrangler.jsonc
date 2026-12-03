@@ -23,6 +23,8 @@
       "/docs",
       "/docs/",
       "/",
+      "/local",
+      "/lgu",
       "/lgus",
       "/lgus/*",
       "/lgu/*",

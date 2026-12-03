@@ -25,6 +25,8 @@ import {
 } from './utils/router';
 import { LocalitySearch } from './components/LocalitySearch';
 import { DepartmentSearch } from './components/DepartmentSearch';
+import { UnifiedSearch } from './components/UnifiedSearch';
+import { HomePage } from './components/HomePage';
 import type { NgaDepartmentIndexEntry, SourcesMethodologyData } from './types';
 import { OverviewTab } from './components/OverviewTab';
 import { LocalityPage } from './components/LocalityPage';
@@ -74,20 +76,20 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window !== 'undefined'
       ? parseRoute(window.location.pathname, window.location.search)
-      : { view: 'overview' }
+      : { view: 'home' }
   );
   const [activeYear, setActiveYear] = useState<number>(() => {
     const init =
       typeof window !== 'undefined'
         ? parseRoute(window.location.pathname, window.location.search)
-        : { view: 'overview' as const };
+        : { view: 'home' as const };
     return init.view === 'year' ? init.year : 2025;
   });
   const [activeNgaYear, setActiveNgaYear] = useState<number>(() => {
     const init =
       typeof window !== 'undefined'
         ? parseRoute(window.location.pathname, window.location.search)
-        : { view: 'overview' as const };
+        : { view: 'home' as const };
     return init.view === 'nga-year' ? init.year : 2025;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -305,6 +307,7 @@ export default function App() {
     route.view === 'nga-year';
   const isLguScope =
     !isNgaScope &&
+    route.view !== 'home' &&
     route.view !== 'sources' &&
     route.view !== 'methodology' &&
     route.view !== 'about';
@@ -366,15 +369,15 @@ export default function App() {
             <span>
               {isNgaScope
                 ? 'Commission on Audit (COA) Annual Financial Reports — National Government Agencies (CY 1997–2025)'
-                : route.view === 'sources' || route.view === 'methodology' || route.view === 'about'
-                ? 'Commission on Audit (COA) Open Public Finance Archive — National & Local Governments'
+                : route.view === 'home' || route.view === 'sources' || route.view === 'methodology' || route.view === 'about'
+                ? 'Commission on Audit (COA) Open Public Finance Archive — National (CY 1997–2025) & Local (CY 2002–2025)'
                 : 'Commission on Audit (COA) Annual Financial Reports — Local Government Units (CY 2002–2025)'}
             </span>
           </div>
           <span className="mono" style={{ fontSize: 11, opacity: 0.9 }}>
             {isNgaScope
               ? '29 Fiscal Years · CY 1997–2025 Archive'
-              : route.view === 'sources' || route.view === 'methodology' || route.view === 'about'
+              : route.view === 'home' || route.view === 'sources' || route.view === 'methodology' || route.view === 'about'
               ? `${sourcesData?.summary.totalPdfs ?? 100} Official PDFs · ${sourcesData?.summary.totalChecks ?? 181} Quality Checks`
               : overview
               ? `${fmtInt(overview.entityCount)} Localities · 24 Fiscal Years`
@@ -390,7 +393,7 @@ export default function App() {
             <button
               type="button"
               className="brand-block"
-              onClick={() => navigate(isNgaScope ? { view: 'nga-overview' } : { view: 'overview' })}
+              onClick={() => navigate({ view: 'home' })}
             >
               <img
                 src="/logos/bettergov-primary.png"
@@ -413,12 +416,21 @@ export default function App() {
                   compact
                   placeholder="Jump to any National Department..."
                 />
-              ) : (
+              ) : isLguScope ? (
                 <LocalitySearch
                   directory={directory}
                   onSelect={(slug) => openLgu(slug)}
                   compact
                   placeholder="Jump to any City, Municipality, or Province..."
+                />
+              ) : (
+                <UnifiedSearch
+                  departments={ngaDepartments}
+                  directory={directory}
+                  onSelectDepartment={(slug) => navigate({ view: 'nga-department', slug })}
+                  onSelectLgu={(slug) => openLgu(slug)}
+                  compact
+                  placeholder="Jump to any National Department or LGU..."
                 />
               )}
             </div>
@@ -461,12 +473,21 @@ export default function App() {
                   compact
                   placeholder="Jump to any National Department..."
                 />
-              ) : (
+              ) : isLguScope ? (
                 <LocalitySearch
                   directory={directory}
                   onSelect={(slug) => openLgu(slug)}
                   compact
                   placeholder="Search City, Municipality, Province, or PSGC..."
+                />
+              ) : (
+                <UnifiedSearch
+                  departments={ngaDepartments}
+                  directory={directory}
+                  onSelectDepartment={(slug) => navigate({ view: 'nga-department', slug })}
+                  onSelectLgu={(slug) => openLgu(slug)}
+                  compact
+                  placeholder="Search any National Department or LGU..."
                 />
               )}
             </div>
@@ -584,6 +605,33 @@ export default function App() {
           </nav>
         </div>
 
+        {/* Mobile Scope Switcher (<= 900px) so Home / National / LGU stay visible */}
+        <div className="mobile-scope-bar" role="navigation" aria-label="Primary scope">
+          <button
+            type="button"
+            className={`mobile-scope-btn ${route.view === 'home' ? 'active' : ''}`}
+            onClick={() => navigate({ view: 'home' })}
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            className={`mobile-scope-btn ${isNgaScope ? 'active' : ''}`}
+            onClick={() => navigate({ view: 'nga-overview' })}
+          >
+            <Landmark size={13} />
+            National
+          </button>
+          <button
+            type="button"
+            className={`mobile-scope-btn ${isLguScope ? 'active' : ''}`}
+            onClick={() => navigate({ view: 'overview' })}
+          >
+            <Building2 size={13} />
+            LGU
+          </button>
+        </div>
+
         {/* Contextual Subnav */}
         {(isNgaScope || isLguScope) && (
           <div className="subnav-bar">
@@ -641,12 +689,21 @@ export default function App() {
                     compact
                     placeholder="Jump to any National Department..."
                   />
-                ) : (
+                ) : isLguScope ? (
                   <LocalitySearch
                     directory={directory}
                     onSelect={(slug) => openLgu(slug)}
                     compact
                     placeholder="Jump to any City, Municipality, or Province..."
+                  />
+                ) : (
+                  <UnifiedSearch
+                    departments={ngaDepartments}
+                    directory={directory}
+                    onSelectDepartment={(slug) => navigate({ view: 'nga-department', slug })}
+                    onSelectLgu={(slug) => openLgu(slug)}
+                    compact
+                    placeholder="Search any National Department or LGU..."
                   />
                 )}
               </div>
@@ -727,7 +784,63 @@ export default function App() {
         )}
       </header>
 
-      {/* Hero Masthead on National & Local Overviews */}
+      {/* Hero Masthead on Unified Home, National & Local Overviews */}
+      {route.view === 'home' && (
+        <section className="ed-masthead">
+          <div className="ed-masthead-inner">
+            <div className="ed-masthead-meta">
+              <span>Republic of the Philippines · Commission on Audit Archive</span>
+              <span>
+                National (CY 1997–2025) &amp; Local (CY 2002–2025) · {sourcesData?.summary.totalPdfs ?? 100} Verified PDFs
+              </span>
+            </div>
+            <h1 className="ed-masthead-title">
+              Philippine Public Audits
+            </h1>
+            <p className="ed-masthead-lede">
+              Explore nearly three decades of audited financial statements, budget execution, and COA audit findings
+              across Philippine National Government Departments and Local Government Units.
+            </p>
+
+            <div className="locality-hero-search">
+              <UnifiedSearch
+                departments={ngaDepartments}
+                directory={directory}
+                onSelectDepartment={(slug) => navigate({ view: 'nga-department', slug })}
+                onSelectLgu={(slug) => openLgu(slug)}
+              />
+              {(popularDeptPills.length > 0 || quickJumpPills.length > 0) && (
+                <div className="quick-pills">
+                  <span className="mono" style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.85 }}>
+                    Quick jump:
+                  </span>
+                  {popularDeptPills.slice(0, 4).map((p) => (
+                    <button
+                      key={`home-nga-${p.slug}`}
+                      type="button"
+                      className="quick-pill"
+                      onClick={() => navigate({ view: 'nga-department', slug: p.slug })}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                  {quickJumpPills.slice(0, 4).map((p) => (
+                    <button
+                      key={`home-lgu-${p.slug}`}
+                      type="button"
+                      className="quick-pill"
+                      onClick={() => openLgu(p.slug)}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {route.view === 'nga-overview' && (
         <section className="ed-masthead">
           <div className="ed-masthead-inner">
@@ -962,7 +1075,26 @@ export default function App() {
 
       {/* Main Content */}
       <main className="app-main">
-        {route.view === 'nga-overview' ? (
+        {route.view === 'home' ? (
+          <HomePage
+            overview={overview}
+            ngaDepartments={ngaDepartments}
+            sourcesData={sourcesData}
+            loadNgaOverview={loadNgaOverview}
+            onOpenNgaOverview={() => navigate({ view: 'nga-overview' })}
+            onOpenNgaDepartments={() => navigate({ view: 'nga-departments' })}
+            onOpenNgaDepartment={(slug) => navigate({ view: 'nga-department', slug })}
+            onOpenNgaYear={(yr) => navigate({ view: 'nga-year', year: yr })}
+            onOpenLguOverview={() => navigate({ view: 'overview' })}
+            onOpenLguDirectory={() => navigate({ view: 'directory' })}
+            onOpenLguRegions={() => navigate({ view: 'regions' })}
+            onOpenLguYear={(yr) => openYear(yr)}
+            onOpenLguOpinions={() => navigate({ view: 'opinions' })}
+            onOpenLgu={(slug) => openLgu(slug)}
+            onOpenSources={() => navigate({ view: 'sources' })}
+            onOpenMethodology={() => navigate({ view: 'methodology' })}
+          />
+        ) : route.view === 'nga-overview' ? (
           <NgaOverviewPage
             loadNgaOverview={loadNgaOverview}
             loadNgaYear={loadNgaYear}
