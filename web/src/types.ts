@@ -721,6 +721,7 @@ export interface SourceDocumentEntry {
   year: number;
   volume: string;
   filename: string;
+  r2Key: string;
   zipMember: string;
   title: string;
   accountingStandard: string;
@@ -764,6 +765,7 @@ export interface DownloadAssetEntry {
   name: string;
   description: string;
   localUrl?: string;
+  r2Key?: string;
   sizeLabel: string;
   countLabel: string;
 }
@@ -771,6 +773,7 @@ export interface DownloadAssetEntry {
 export interface SourcesMethodologyData {
   generatedAt: string;
   gitCommit: string;
+  defaultR2BaseUrl: string;
   coaPortalUrl: string;
   summary: {
     totalPdfs: number;

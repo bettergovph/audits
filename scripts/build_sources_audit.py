@@ -60,6 +60,7 @@ OUT_JSON = WEB_DATA_DIR / "sources_methodology.json"
 OUT_MANIFEST_CSV = ROOT / "data" / "data_sources_manifest.csv"
 OUT_AUDIT_CSV = ROOT / "data" / "cross_check_audit.csv"
 
+DEFAULT_R2_BASE_URL = "https://audits-assets.bettergov.ph"
 COA_NGA_PORTAL_URL = "https://www.coa.gov.ph/reports/annual-financial-reports/"
 COA_LGU_PORTAL_URL = "https://www.coa.gov.ph/reports/annual-financial-reports/"
 
@@ -494,6 +495,7 @@ def inspect_single_pdf(task: dict[str, Any]) -> dict[str, Any]:
         "year": year,
         "volume": volume,
         "filename": filename,
+        "r2Key": f"pdfs/{scope.lower()}/{filename}",
         "zipMember": member_name,
         "title": title,
         "accountingStandard": std,
@@ -1141,6 +1143,7 @@ def main() -> None:
     payload = {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "gitCommit": get_git_commit(),
+        "defaultR2BaseUrl": DEFAULT_R2_BASE_URL,
         "coaPortalUrl": COA_NGA_PORTAL_URL,
         "summary": {
             "totalPdfs": len(documents),
@@ -1229,26 +1232,44 @@ def main() -> None:
             ],
             "warehouses": [
                 {
-                    "name": "data/nga_financials.sqlite",
+                    "name": "sqlite/nga_financials.sqlite",
                     "description": "Normalized NGA warehouse (13 data tables, 822,686 FS lines, 2,601 opinions, 3,286 findings)",
+                    "r2Key": "sqlite/nga_financials.sqlite",
                     "sizeLabel": fmt_mb(NGA_DB.stat().st_size),
                     "countLabel": "13 TABLES",
                 },
                 {
-                    "name": "data/lgu_financials.sqlite",
+                    "name": "sqlite/lgu_financials.sqlite",
                     "description": "Normalized LGU warehouse (10 data tables, 41,298 profiles, 40,487 findings, 15,761 opinions)",
+                    "r2Key": "sqlite/lgu_financials.sqlite",
                     "sizeLabel": fmt_mb(LGU_DB.stat().st_size),
                     "countLabel": "10 TABLES",
                 },
                 {
-                    "name": "data/nga_all/*.csv (13 files)",
+                    "name": "manifests/data_sources_manifest.csv",
+                    "description": "SHA-256 fingerprint, R2 URL & spot-check ledger for all 100 COA PDFs",
+                    "r2Key": "manifests/data_sources_manifest.csv",
+                    "sizeLabel": fmt_mb(OUT_MANIFEST_CSV.stat().st_size) if OUT_MANIFEST_CSV.exists() else "0.03 MB",
+                    "countLabel": f"{len(documents)} PDFS",
+                },
+                {
+                    "name": "manifests/cross_check_audit.csv",
+                    "description": "Full 181-row provenance & financial cross-check ledger CSV",
+                    "r2Key": "manifests/cross_check_audit.csv",
+                    "sizeLabel": fmt_mb(OUT_AUDIT_CSV.stat().st_size) if OUT_AUDIT_CSV.exists() else "0.04 MB",
+                    "countLabel": f"{len(checks)} CHECKS",
+                },
+                {
+                    "name": "csv/nga/*.csv (13 files)",
                     "description": "Flat UTF-8 CSV exports for every NGA SQLite table (0 CID errors)",
+                    "r2Key": "csv/nga/nga_dept_financial_summary.csv",
                     "sizeLabel": fmt_mb(sum(c["sizeBytes"] for c in csv_audits if c["scope"] == "NGA")),
                     "countLabel": f"{sum(c['csvRows'] for c in csv_audits if c['scope'] == 'NGA'):,} ROWS",
                 },
                 {
-                    "name": "data/*.csv (6 LGU files)",
+                    "name": "csv/lgu/*.csv (6 LGU files)",
                     "description": "Flat UTF-8 CSV exports for LGUs, profiles, barangays, opinions & findings",
+                    "r2Key": "csv/lgu/lgu_financial_profiles.csv",
                     "sizeLabel": fmt_mb(sum(c["sizeBytes"] for c in csv_audits if c["scope"] == "LGU")),
                     "countLabel": f"{sum(c['csvRows'] for c in csv_audits if c['scope'] == 'LGU'):,} ROWS",
                 },
@@ -1263,14 +1284,15 @@ def main() -> None:
     with OUT_MANIFEST_CSV.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow([
-            "id", "scope", "year", "volume", "filename", "pages", "size_bytes", "size_label",
+            "id", "scope", "year", "volume", "filename", "r2_url", "pages", "size_bytes", "size_label",
             "sha256", "accounting_standard", "extraction_method", "spot_check_kind",
             "spot_check_verified", "spot_check_page", "spot_check_anchor", "coa_url",
         ])
         for d in documents:
             sc = d["spotCheck"]
             w.writerow([
-                d["id"], d["scope"], d["year"], d["volume"], d["filename"], d["pages"],
+                d["id"], d["scope"], d["year"], d["volume"], d["filename"],
+                f"{DEFAULT_R2_BASE_URL}/{d['r2Key']}", d["pages"],
                 d["sizeBytes"], d["sizeLabel"], d["sha256"], d["accountingStandard"],
                 d["extractionMethod"], sc["kind"], sc["verified"], sc["checkedPage"],
                 sc["anchorLabel"] or "", d["coaUrl"],

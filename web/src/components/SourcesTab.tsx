@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Download, ExternalLink, FileText, Search, ShieldCheck } from 'lucide-react';
 import type { SourcesMethodologyData } from '../types';
 import { downloadCsv, fmtInt } from '../utils/format';
+import { buildR2Url, getR2BaseUrl } from '../utils/r2';
 
 interface Props {
   data: SourcesMethodologyData | null;
@@ -50,6 +51,7 @@ export function SourcesTab({
   }
 
   const { summary } = data;
+  const r2Base = getR2BaseUrl(data.defaultR2BaseUrl);
   const citationText = `BetterGov.ph Civic Tech (2026). Philippine Public Audits Explorer (audits.bettergov.ph): Commission on Audit Annual Financial Reports — National Government Agencies (CY 1997–2025) & Local Government Units (CY 2002–2025). Reconstructed from ${summary.totalPdfs} official COA AFR PDFs (${fmtInt(summary.totalPdfPages)} pp., ${summary.totalPdfSizeLabel}). Commit ${data.gitCommit}.`;
 
   return (
@@ -124,10 +126,9 @@ export function SourcesTab({
 
         <div className="ed-r2-banner">
           <div>
-            <strong>Public Open API, MCP &amp; Verification:</strong> Audit generated{' '}
-            <code className="ed-code">{data.generatedAt}</code> (commit <code className="ed-code">{data.gitCommit}</code>) ·
-            REST API <a href="/api/v1" style={{ color: '#0b4fd9', fontWeight: 600 }}>/api/v1</a> · MCP &amp; OpenAPI docs{' '}
-            <a href="/docs" style={{ color: '#0b4fd9', fontWeight: 600 }}>/docs</a>.
+            <strong>Cloudflare R2 Archive &amp; Public API / MCP:</strong> Source PDFs, CSVs &amp; SQLite warehouses hosted at{' '}
+            <code className="ed-code">{r2Base}</code> · REST API <a href="/api/v1" style={{ color: '#0b4fd9', fontWeight: 600 }}>/api/v1</a> · MCP{' '}
+            <a href="/docs" style={{ color: '#0b4fd9', fontWeight: 600 }}>/docs</a> (commit <code className="ed-code">{data.gitCommit}</code>).
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a className="btn" href="/docs" style={{ textDecoration: 'none' }}>
@@ -182,14 +183,14 @@ export function SourcesTab({
                 downloadCsv(
                   'coa_afr_source_documents_manifest.csv',
                   [
-                    'id', 'scope', 'year', 'volume', 'filename', 'pages', 'size_bytes', 'size_label',
+                    'id', 'scope', 'year', 'volume', 'filename', 'r2_url', 'pages', 'size_bytes', 'size_label',
                     'sha256', 'accounting_standard', 'extraction_method', 'spot_check_kind',
                     'spot_check_verified', 'spot_check_page', 'spot_check_anchor', 'coa_url',
                   ],
                   filteredDocs.map((d) => [
-                    d.id, d.scope, d.year, d.volume, d.filename, d.pages, d.sizeBytes, d.sizeLabel,
-                    d.sha256, d.accountingStandard, d.extractionMethod, d.spotCheck.kind,
-                    d.spotCheck.verified ? 'true' : 'false', d.spotCheck.checkedPage,
+                    d.id, d.scope, d.year, d.volume, d.filename, buildR2Url(d.r2Key, data.defaultR2BaseUrl),
+                    d.pages, d.sizeBytes, d.sizeLabel, d.sha256, d.accountingStandard, d.extractionMethod,
+                    d.spotCheck.kind, d.spotCheck.verified ? 'true' : 'false', d.spotCheck.checkedPage,
                     d.spotCheck.anchorLabel ?? '', d.coaUrl,
                   ])
                 )
@@ -291,11 +292,20 @@ export function SourcesTab({
                         <div className="ed-doc-actions">
                           <a
                             className="ed-doc-link"
+                            href={buildR2Url(doc.r2Key, data.defaultR2BaseUrl)}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={`R2 object: ${doc.r2Key}`}
+                          >
+                            OPEN PDF <ExternalLink size={11} style={{ verticalAlign: -1 }} />
+                          </a>
+                          <a
+                            className="ed-doc-link muted"
                             href={doc.coaUrl}
                             target="_blank"
                             rel="noreferrer"
                           >
-                            COA PORTAL <ExternalLink size={11} style={{ verticalAlign: -1 }} />
+                            COA PORTAL ↗
                           </a>
                         </div>
                       </td>
@@ -393,9 +403,20 @@ head -n 20 data/cross_check_audit.csv`}</pre>
               </li>
               {data.downloads.warehouses.map((w) => (
                 <li key={w.name}>
-                  <span className="mono" style={{ fontSize: 12, color: 'var(--ed-ink)' }} title={w.description}>
-                    {w.name}
-                  </span>
+                  {w.r2Key ? (
+                    <a
+                      href={buildR2Url(w.r2Key, data.defaultR2BaseUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={w.description}
+                    >
+                      {w.name}
+                    </a>
+                  ) : (
+                    <span className="mono" style={{ fontSize: 12, color: 'var(--ed-ink)' }} title={w.description}>
+                      {w.name}
+                    </span>
+                  )}
                   <span className="ed-dl-kind">
                     {w.countLabel} · {w.sizeLabel}
                   </span>
