@@ -201,20 +201,20 @@ def main() -> None:
         print("\nDry run successful. No changes made on Hugging Face Hub.")
         return
 
-    print(f"\nCreating/verifying dataset repo {args.repo_id} and uploading with {args.workers} workers...")
+    print(f"\nCreating/verifying dataset repo {args.repo_id} and uploading {len(selected)} files ({fmt_size(total_bytes)})...")
     api.create_repo(
         repo_id=args.repo_id,
         repo_type="dataset",
         private=args.private,
         exist_ok=True,
     )
-    api.upload_large_folder(
+    api.upload_folder(
         folder_path=staging_dir,
         repo_id=args.repo_id,
         repo_type="dataset",
-        num_workers=args.workers,
         allow_patterns=allow_patterns,
         ignore_patterns=ignore_patterns,
+        commit_message=f"Upload COA NGA & LGU audit dataset ({len(selected)} files, {fmt_size(total_bytes)})",
     )
     print(f"\nUpload complete: https://huggingface.co/datasets/{args.repo_id}")
 

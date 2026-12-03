@@ -12,6 +12,7 @@ Open-source civic data warehouse, Python PDF-extraction & QA remediation pipelin
 | **Interactive API Docs & OpenAPI 3.1** | https://audits.bettergov.ph/docs · https://audits.bettergov.ph/api/v1/openapi.json |
 | **Stateless Streamable MCP Server** | https://audits.bettergov.ph/mcp |
 | **Public R2 Dataset Mirror** | https://audits-assets.bettergov.ph |
+| **Hugging Face Dataset (Parquet + PDFs + SQLite)** | https://huggingface.co/datasets/bettergovph/coa-audits |
 | **SQLite / Schema Docs** | [`schema_nga.sql`](schema_nga.sql) · [`schema.sql`](schema.sql) · [`ANALYSIS_AND_SCHEMA.md`](ANALYSIS_AND_SCHEMA.md) |
 
 ---
