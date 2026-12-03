@@ -11,7 +11,7 @@ function applySecurityHeaders(headers: Headers): void {
   // use inline style attributes; script-src remains strictly 'self'.
   headers.set(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lgu-audit-assets.bettergov.ph; frame-ancestors 'none'; object-src 'none'; base-uri 'self';"
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://audits-assets.bettergov.ph; frame-ancestors 'none'; object-src 'none'; base-uri 'self';"
   );
 }
 

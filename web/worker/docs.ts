@@ -166,13 +166,13 @@ const DOCS_HTML = `<!doctype html>
     <p>Stateless Streamable HTTP transport (JSON-RPC 2.0 over <code>POST /mcp</code>). No API key required.</p>
 
     <h3>Claude Code / CLI</h3>
-    <pre>claude mcp add --transport http ph-lgu-financials https://lgu-audit.bettergov.ph/mcp</pre>
+    <pre>claude mcp add --transport http ph-lgu-financials https://audits.bettergov.ph/mcp</pre>
 
     <h3>Claude Desktop / Cursor / MCP Client Config</h3>
     <pre>{
   "mcpServers": {
     "ph-lgu-financials": {
-      "url": "https://lgu-audit.bettergov.ph/mcp"
+      "url": "https://audits.bettergov.ph/mcp"
     }
   }
 }</pre>

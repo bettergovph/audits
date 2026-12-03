@@ -22,8 +22,8 @@ export interface Env {
   ASSETS: AssetsFetcher;
 }
 
-export const SITE_ORIGIN = 'https://lgu-audit.bettergov.ph';
-export const R2_ORIGIN = 'https://lgu-audit-assets.bettergov.ph';
+export const SITE_ORIGIN = 'https://audits.bettergov.ph';
+export const R2_ORIGIN = 'https://audits-assets.bettergov.ph';
 export const MIN_YEAR = 2002;
 export const MAX_YEAR = 2025;
 
@@ -1054,7 +1054,7 @@ export async function getSourcesAndR2(env: Env, origin: string) {
     meta: {
       years_covered: ov.years,
       entity_count: ov.entityCount,
-      r2_bucket: 'lgu-audit',
+      r2_bucket: 'audits',
       r2_origin: R2_ORIGIN,
     },
     data: {

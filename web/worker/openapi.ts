@@ -15,7 +15,7 @@ export const OPENAPI_SPEC = {
   },
   servers: [
     {
-      url: 'https://lgu-audit.bettergov.ph',
+      url: 'https://audits.bettergov.ph',
       description: 'Production (Cloudflare Workers)',
     },
   ],
