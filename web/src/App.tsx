@@ -848,7 +848,7 @@ export default function App() {
               </span>
             </div>
             <h1 className="ed-masthead-title">
-              Philippine Public Audits
+              National and LGU Financial Audit Reports
             </h1>
             <p className="ed-masthead-lede">
               Explore nearly three decades of audited financial statements, budget execution, and COA audit findings
