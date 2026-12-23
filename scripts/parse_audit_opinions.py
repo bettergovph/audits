@@ -191,13 +191,20 @@ def extract_structured_findings(reason_lines: List[Tuple[int, str]], audit_opini
         return []
     return findings
 
+# COA prints a few opinions misspelled ('Qualfied', 'Qualifie', 'Quaified', 'Unqulified', 'Unqualifie').
+# They are matched here and normalized below; `raw_opinion` keeps the printed spelling.
+UNQUALIFIED = r"Unqu(?:ali?fied?|lified)"
+QUALIFIED = r"Qua(?:li?fied?|ified)"
+CITY_HEADER = r"(?:City|Citiy|Cities)"
+MUNICIPALITY_HEADER = r"Municipalit(?:y|ies|es)"
+
 OPINION_RE = re.compile(
-    r"^(Unqualified(?:\s*/\s*Unmodified|\s*/)?|"
+    rf"^({UNQUALIFIED}(?:\s*/\s*Unmodified|\s*/)?|"
     r"Unmodified(?:\s*/\s*Qualified|\s*/)?|"
-    r"Qualified(?:\s*/\s*Modified|\s*/)?|"
+    rf"{QUALIFIED}(?:\s*/\s*Modified|\s*/)?|"
     r"Modified(?:\s*/\s*Qualified|\s*/)?|"
     r"Adverse(?:\s+Opinion)?|"
-    r"Disclaimer(?:\s+of\s+Opinion)?|"
+    r"Disclaimer(?:\s+of(?:\s+Opinion)?)?|"
     r"No\s+Opinion|"
     r"Not\s+Audited|"
     r"Not\s+Submitted|"
@@ -290,17 +297,47 @@ def norm_prov_vol2(raw: str) -> Optional[str]:
 def normalize_opinion_label(raw_op: str) -> Tuple[str, str]:
     raw_clean = re.sub(r"\s+", " ", raw_op).strip(" /")
     low = raw_clean.lower()
-    if "unqualified" in low or "unmodified" in low:
+    if re.match(UNQUALIFIED, raw_clean, re.I) or "unmodified" in low:
         return "Unmodified", raw_clean
     if "adverse" in low:
         return "Adverse", raw_clean
     if "disclaimer" in low:
         return "Disclaimer", raw_clean
-    if "qualified" in low or "modified" in low:
+    if re.match(QUALIFIED, raw_clean, re.I) or "modified" in low:
         return "Qualified", raw_clean
     if "no opinion" in low or "management" in low or "not audited" in low or "not submitted" in low:
         return "Not Audited", raw_clean
     return "Not Audited", raw_clean
+
+
+def join_wrapped_rows(flat_lines: List[Tuple[int, int, str]]) -> List[Tuple[int, int, str]]:
+    """Join rows where both the LGU name and the opinion wrap onto a second line:
+
+        Province of   Qualified/          Province of Benguet   Qualified/
+        Benguet       Modified       ->                         Modified
+
+    Left as they are, they would be read as two LGUs ('Province of' and 'Benguet').
+    """
+    out = list(flat_lines)
+    for i in range(len(out) - 1):
+        (pg_a, col_a, ln_a), (pg_b, col_b, ln_b) = out[i], out[i + 1]
+        a, b = re.split(r"\s{2,}", ln_a.strip()), re.split(r"\s{2,}", ln_b.strip())
+        if (
+            pg_a != pg_b
+            or len(a) < 2
+            or len(b) < 2
+            or not OPINION_RE.match(a[1])
+            or not a[1].endswith("/")
+            or not re.match(rf"^(?:Modified|Unmodified|{QUALIFIED})$", b[1], re.I)
+            or OPINION_RE.match(b[0])
+        ):
+            continue
+        pos_a, pos_b = ln_a.find(a[1], len(a[0])), ln_b.find(b[1], len(b[0]))
+        name = f"{ln_a[:pos_a].rstrip()} {b[0]}"
+        shift = max(0, len(name) + 2 - pos_a)
+        out[i] = (pg_a, col_a + shift, name.ljust(pos_a + shift) + ln_a[pos_a:])
+        out[i + 1] = (pg_b, col_b + shift, " " * (pos_b + shift) + ln_b[pos_b:])
+    return out
 
 
 def extract_part1_text(pdf_path: Path) -> Tuple[List[str], int]:
@@ -376,20 +413,23 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
             if raw_ln.strip():
                 flat_lines.append((page_num, page_reason_col, raw_ln))
 
-    def is_followed_by_tier_header(start_i: int) -> bool:
+    flat_lines = join_wrapped_rows(flat_lines)
+
+    def is_followed_by_tier_header(start_i: int, province: str) -> bool:
         for k in range(start_i + 1, min(len(flat_lines), start_i + 600)):
             _, rc, ln_k = flat_lines[k]
             ind_k = len(ln_k) - len(ln_k.lstrip(" "))
             if ind_k >= 15:
                 continue
             sk = p3.normalize_space(ln_k[:rc])
-            if re.match(r"^(?:Cities|Municipalit(?:y|ies))\s*:?$", sk, re.I):
+            if re.match(rf"^(?:{CITY_HEADER}|{MUNICIPALITY_HEADER})\s*:?$", sk, re.I):
                 return True
             if detect_vol2_region(p3.normalize_space(ln_k)):
                 return False
-            # Another LGU row with an opinion means this wasn't a Province heading
+            # Another LGU row with an opinion means this wasn't a Province heading, unless it is one of
+            # the province's own units (e.g. 'La Union Medical Center' right under 'La Union')
             rp = re.split(r"\s{2,}", ln_k.strip())
-            if len(rp) >= 2 and OPINION_RE.match(rp[1]):
+            if len(rp) >= 2 and OPINION_RE.match(rp[1]) and not rp[0].upper().startswith(province.upper()):
                 return False
         return False
 
@@ -407,7 +447,7 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
             or re.match(r"^CALENDAR YEAR \d{4}$", u)
             or u.startswith("LGU AUDIT OPINION")
             or u.startswith("LGU REASONS FOR")
-            or u in ("LGU", "AUDIT", "OPINION", "AUDIT OPINION")
+            or u in ("LGU", "LGU AUDIT", "AUDIT", "OPINION", "AUDIT OPINION")
             or u.startswith("REASONS FOR OPINION")
         ):
             continue
@@ -423,8 +463,16 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
             last_record = None
             continue
 
+        # Second line of a wrapped opinion ("Qualified/" + "Modified"). In narrow layouts it sits left of
+        # column 15, so without this it would be read as the start of the next LGU's name.
+        is_wrapped_opinion = (
+            last_record is not None
+            and indent >= max(6, last_op_col - 4)
+            and re.match(r"^(?:/\s*)?(?:Modified|Unmodified|Qualified|of\s+Opinion|Opinion|Letter)(?:\s{2,}|$)", raw_ln.strip())
+        )
+
         # Indented continuation lines in opinion column and/or right-side Reasons column
-        if indent >= 15:
+        if indent >= 15 or is_wrapped_opinion:
             if last_record is not None:
                 col_cut = max(
                     15,
@@ -467,7 +515,7 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
         if op_part is None:
             head_win = raw_ln[:max(reas_col + 16, 65)].rstrip()
             m_tail = re.search(
-                r"^\s*(.{2,45}?)\s+(Unqualified(?:\s*/\s*Unmodified|\s*/)?|Unmodified(?:\s*/)?|Qualified(?:\s*/\s*Modified|\s*/)?|Modified(?:\s*/\s*Qualified|\s*/)?|Adverse(?:\s+Opinion)?|Disclaimer(?:\s+of\s+Opinion)?|No\s+Opinion|Management(?:\s+Letter)?|Not\s+Audited|Not\s+Submitted)(?:\s{2,}|\s+[•\uf0b7\-]|$)",
+                rf"^\s*(.{{2,45}}?)\s+({UNQUALIFIED}(?:\s*/\s*Unmodified|\s*/)?|Unmodified(?:\s*/)?|{QUALIFIED}(?:\s*/\s*Modified|\s*/)?|Modified(?:\s*/\s*Qualified|\s*/)?|Adverse(?:\s+Opinion)?|Disclaimer(?:\s+of\s+Opinion)?|No\s+Opinion|Management(?:\s+Letter)?|Not\s+Audited|Not\s+Submitted)(?:\s{2,}|\s+[•\uf0b7\-]|$)",
                 head_win,
                 re.I,
             )
@@ -488,14 +536,19 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                 pending_lgu_lines.clear()
                 last_record = None
                 continue
-            if re.match(r"^Cities\s*:?$", lc_strip, re.I):
+            # A bare 'City' can also be the wrapped end of a name ('Kabankalan' + 'City'). It is a header only
+            # when it stands alone on its line and the row above it isn't a city.
+            is_wrapped_city_name = lc_strip.lower() == "city" and (
+                s.lower() != "city" or (last_record is not None and last_record["lgu_type"] == "city")
+            )
+            if re.match(rf"^{CITY_HEADER}\s*:?$", lc_strip, re.I) and not is_wrapped_city_name:
                 current_tier = "city"
                 if has_explicit_provinces_header:
                     current_province = ""
                 pending_lgu_lines.clear()
                 last_record = None
                 continue
-            m_mun_prov = re.match(r"^Municipalit(?:y|ies)\s+(?:of|in)\s+(.+)$", lc_strip, re.I)
+            m_mun_prov = re.match(rf"^{MUNICIPALITY_HEADER}\s+(?:of|in)\s+(.+)$", lc_strip, re.I)
             if m_mun_prov:
                 current_tier = "municipality"
                 p_norm = norm_prov_vol2(m_mun_prov.group(1))
@@ -504,7 +557,7 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                 pending_lgu_lines.clear()
                 last_record = None
                 continue
-            if re.match(r"^Municipalit(?:y|ies)\s*:?$", lc_strip, re.I):
+            if re.match(rf"^{MUNICIPALITY_HEADER}\s*:?$", lc_strip, re.I):
                 current_tier = "municipality"
                 pending_lgu_lines.clear()
                 last_record = None
@@ -531,6 +584,18 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
                 last_record = None
                 continue
 
+            # A province printed again at the top of the next page continues the same entry
+            if (
+                last_record is not None
+                and last_record["lgu_type"] == "province"
+                and page_num == last_record["source_page"] + 1
+                and norm_prov_vol2(raw_name_clean) == last_record["canonical_name"]
+            ):
+                tail = raw_ln[(op_col_pos or 0) + len(op_part):].strip()
+                if tail:
+                    last_record["reason_lines"].append((page_num, tail))
+                continue
+
             # Determine tier for this row
             row_tier = current_tier
             if any(kw in raw_name_clean.upper() for kw in COMP_UNIT_KEYWORDS):
@@ -548,7 +613,7 @@ def parse_year_opinions(zip_path: Path, fy: int) -> List[dict]:
             elif row_tier in ("city", "municipality") and not has_explicit_provinces_header and current_region != "NCR":
                 p_cand = norm_prov_vol2(raw_name_clean)
                 if p_cand and p_cand != current_province and p_cand not in seen_provinces and not re.match(r"^\d+\.", lgu_part):
-                    if raw_name_clean.upper().startswith("PROVINCE") or is_followed_by_tier_header(li):
+                    if raw_name_clean.upper().startswith("PROVINCE") or is_followed_by_tier_header(li, p_cand):
                         row_tier = "province"
 
             if row_tier is None:
