@@ -523,11 +523,12 @@ export async function searchLgus(
 async function resolveDirectoryEntry(env: Env, origin: string, slugOrPsgc: string): Promise<DirectoryRow> {
   await loadDirectory(env, origin);
   const clean = slugOrPsgc.trim();
-  if (SAFE_SLUG_RE.test(clean)) {
-    const hit = cachedBySlug?.get(clean);
-    if (hit) return hit;
-  } else if (SAFE_PSGC_RE.test(clean)) {
+  // Check PSGC first: an all-digit code also matches SAFE_SLUG_RE.
+  if (SAFE_PSGC_RE.test(clean)) {
     const hit = cachedByPsgc?.get(clean) ?? cachedByPsgc?.get(clean.padStart(10, '0'));
+    if (hit) return hit;
+  } else if (SAFE_SLUG_RE.test(clean)) {
+    const hit = cachedBySlug?.get(clean);
     if (hit) return hit;
   } else {
     throw new ApiError(400, 'invalid_identifier', 'Identifier must be a valid LGU slug (e.g. city-makati) or 10-digit PSGC code.');
